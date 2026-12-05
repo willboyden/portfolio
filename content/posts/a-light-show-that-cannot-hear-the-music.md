@@ -5,7 +5,7 @@ summary: >-
   I built a fan page for a friend's bass music with a visualizer and a light
   show. The player is SoundCloud's, in a frame the page cannot listen to. How
   the visuals keep time anyway, how fourteen themes reach the canvas, how the 3D
-  patterns work without WebGL, and what it took to keep a loud page at 100 in Lighthouse.
+  patterns work without WebGL, how his photos became a pattern, and what it took to keep a loud page at 100 in Lighthouse.
 tags: [web, performance, accessibility, design]
 date: 2026-12-05
 keyMetric: "Lighthouse, all four categories, phone and desktop profiles = 100"
@@ -31,7 +31,7 @@ link on the page leaves a short list of allowed hosts.
 
 SoundCloud's player is also the heaviest thing a visitor could load, so the
 page does not load it. The frame and its script are created on the first press
-of play. Until then a visit costs the page's own files: about 28 kB of HTML,
+of play. Until then a visit costs the page's own files: about 32 kB of HTML,
 CSS and JavaScript after compression, one 22 kB font, and the artwork. No
 tracker and no cookie comes with it.
 
@@ -67,7 +67,7 @@ fair trade. If he sends the real tempos, they are one number per track.
 
 ## Auto mode, from the same clock
 
-The light show has ten patterns, and it should be able to pick its own.
+The light show has eleven patterns, and it should be able to pick its own.
 With no audio to analyse, "follow the music" again means "follow the clock".
 On Auto the show counts bars. Every eight bars it moves to a new pattern, in
 an order worked out from the track's place in the list, so each track gets its
@@ -97,6 +97,27 @@ the theme colours, the blending and the fades working without a second code
 path, adds no library, and cannot fail on a device with a blocked or missing
 graphics driver. The four 3D patterns together are about a hundred lines.
 
+## His photos as a pattern
+
+The eleventh pattern, now the default, is made of his own photos. Each one
+sits in a frame with as many sides as the symmetry setting: a square, a
+hexagon, an octagon. Every four bars the next photo opens out of the middle of
+the current one like an iris, and rings of the same shape widen around it.
+
+Two details made it smooth. The backdrop is a blurred wash of the photo's own
+colours, cross-fading with the photos. Canvas has a blur filter, but not in
+every browser, so the blur here is a 16-pixel copy of the photo stretched over
+the whole stage: the browser's own scaling does the smoothing. And when the
+symmetry changes, the frame does not jump from six sides to eight. An n-sided
+polygon has a simple formula for its edge at any angle, so the frame is drawn
+as a blend of the old shape and the new one, and grows its new sides over a
+bar.
+
+A show mode puts all of this full screen, with the track title and the player
+controls along the bottom. Where the browser has no full screen for a page, as
+on an iPhone, the stage becomes a layer over the whole window, so the button
+works everywhere.
+
 When nothing is playing the show idles slowly. It never flashes or strobes, it
 is capped at 30 frames a second, it stops drawing when it is off screen, and
 it holds a still frame when the device asks for reduced motion.
@@ -119,7 +140,7 @@ the way real light adds up: where two beams cross it gets brighter. On a light
 theme adding light to an already bright background only washes out toward
 white. There the canvas multiplies instead, so the shapes layer like ink on paper.
 
-![Twenty frames of the light show: its ten patterns in a dark theme (top two rows) and in a light theme (bottom two rows). In the dark theme the colours add up to bright cores; in the light theme the same patterns are drawn like ink on a cream background. The last four patterns in each pair of rows are the 3D ones: a wire landscape, nested cubes, a globe and a star field](/posts/biotechnick/light-show.webp)
+![Twenty frames of the light show: ten of its eleven patterns in a dark theme (top two rows) and in a light theme (bottom two rows). In the dark theme the colours add up to bright cores; in the light theme the same patterns are drawn like ink on a cream background. The last four patterns in each pair of rows are the 3D ones: a wire landscape, nested cubes, a globe and a star field. The pattern made of photos is not shown](/posts/biotechnick/light-show.webp)
 
 ## Keeping a loud page at 100
 
@@ -144,7 +165,7 @@ What it took:
   script file in the head.
 - **Contrast measured, not eyeballed.** A script loads the page in a headless
   browser, switches through every theme at two widths and measures each
-  visible piece of text against what is behind it: 4,662 measurements, all
+  visible piece of text against what is behind it: 4,690 measurements, all
   passing WCAG AA.
 
 All of this was measured in headless Chrome. I have not yet watched the light
