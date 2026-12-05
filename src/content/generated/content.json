@@ -1,5 +1,5 @@
 {
-  "contentHash": "1212e012708132ef",
+  "contentHash": "99709b86a82b3a1a",
   "projects": [
     {
       "slug": "biotechnick",
@@ -18,7 +18,7 @@
       "period": "Dec 2026",
       "highlights": [
         "His music stays his — tracks stream from SoundCloud's own player, and download links go only to the places he chose to offer a download; the repository holds no audio, and a test fails the build if a link points anywhere else",
-        "Nothing from SoundCloud loads until a visitor presses play, so the first visit is the page's own files only: about 27 kB of HTML, CSS and JavaScript after compression, one 22 kB font and the artwork",
+        "Nothing from SoundCloud loads until a visitor presses play, so the first visit is the page's own files only: about 28 kB of HTML, CSS and JavaScript after compression, one 22 kB font and the artwork",
         "Fourteen themes (ten dark, four light), each written as three colours — a background, a text colour and one accent — with every other colour derived and checked for contrast; the choice is applied before the first paint and kept on the visitor's device",
         "Visuals that follow the music without hearing it — SoundCloud's player is a frame from another site, so the page cannot read the audio; the hero visualizer and the light show run on each track's tempo and the player's reported position instead",
         "A light show with ten patterns that takes its colours from the current theme: light adds up on dark themes and layers like ink on light ones; it never flashes, and it holds a still frame when the device asks for reduced motion",
@@ -51,7 +51,7 @@
         },
         {
           "label": "text contrast",
-          "value": "4,088 measurements across all 14 themes at two widths, all pass WCAG AA"
+          "value": "4,662 measurements across all 14 themes at two widths, all pass WCAG AA"
         },
         {
           "label": "light show patterns",
@@ -59,7 +59,7 @@
         },
         {
           "label": "page code on a first visit",
-          "value": "about 27 kB compressed"
+          "value": "about 28 kB compressed"
         },
         {
           "label": "runtime dependencies",
@@ -907,7 +907,7 @@
         "label": "Lighthouse, all four categories, phone and desktop profiles"
       },
       "relatedProject": "biotechnick",
-      "bodyHash": "77c03db6cbc0",
+      "bodyHash": "1604008a28d3",
       "excerpt": "A friend of mine makes riddim and dubstep as BIOTECHNICK. He was having a rough week, so I built him a page: his tracks, a lot of glow, and …"
     },
     {

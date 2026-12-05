@@ -31,7 +31,7 @@ link on the page leaves a short list of allowed hosts.
 
 SoundCloud's player is also the heaviest thing a visitor could load, so the
 page does not load it. The frame and its script are created on the first press
-of play. Until then a visit costs the page's own files: about 27 kB of HTML,
+of play. Until then a visit costs the page's own files: about 28 kB of HTML,
 CSS and JavaScript after compression, one 22 kB font, and the artwork. No
 tracker and no cookie comes with it.
 
@@ -144,7 +144,7 @@ What it took:
   script file in the head.
 - **Contrast measured, not eyeballed.** A script loads the page in a headless
   browser, switches through every theme at two widths and measures each
-  visible piece of text against what is behind it: 4,088 measurements, all
+  visible piece of text against what is behind it: 4,662 measurements, all
   passing WCAG AA.
 
 All of this was measured in headless Chrome. I have not yet watched the light

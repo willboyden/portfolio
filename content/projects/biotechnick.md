@@ -1,5 +1,5 @@
 ---
-# Facts from the public repository github.com/willboyden/biotechnick (commit 4d75475) and the live
+# Facts from the public repository github.com/willboyden/biotechnick (commit ccbb6ad) and the live
 # site, measured 2026-12-05.
 title: BIOTECHNICK — a listening room for a friend who makes bass music
 slug: biotechnick
@@ -21,7 +21,7 @@ links:
 stack: [HTML and CSS (no framework), "JavaScript (one 29 kB file, no dependencies)", Canvas 2D, SoundCloud Widget API, "Node 22 (build script and node:test)", GitHub Pages, GitHub Actions]
 highlights:
   - "His music stays his — tracks stream from SoundCloud's own player, and download links go only to the places he chose to offer a download; the repository holds no audio, and a test fails the build if a link points anywhere else"
-  - "Nothing from SoundCloud loads until a visitor presses play, so the first visit is the page's own files only: about 27 kB of HTML, CSS and JavaScript after compression, one 22 kB font and the artwork"
+  - "Nothing from SoundCloud loads until a visitor presses play, so the first visit is the page's own files only: about 28 kB of HTML, CSS and JavaScript after compression, one 22 kB font and the artwork"
   - "Fourteen themes (ten dark, four light), each written as three colours — a background, a text colour and one accent — with every other colour derived and checked for contrast; the choice is applied before the first paint and kept on the visitor's device"
   - "Visuals that follow the music without hearing it — SoundCloud's player is a frame from another site, so the page cannot read the audio; the hero visualizer and the light show run on each track's tempo and the player's reported position instead"
   - "A light show with ten patterns that takes its colours from the current theme: light adds up on dark themes and layers like ink on light ones; it never flashes, and it holds a still frame when the device asks for reduced motion"
@@ -32,9 +32,9 @@ highlights:
 metrics:
   - Lighthouse (performance, accessibility, best practices, SEO) = 100 / 100 / 100 / 100 on a phone profile and a desktop profile
   - themes = 14 (10 dark, 4 light)
-  - text contrast = 4,088 measurements across all 14 themes at two widths, all pass WCAG AA
+  - text contrast = 4,662 measurements across all 14 themes at two widths, all pass WCAG AA
   - light show patterns = 10 (4 in 3D), plus 2 auto modes
-  - page code on a first visit = about 27 kB compressed
+  - page code on a first visit = about 28 kB compressed
   - runtime dependencies = 0
 ---
 
