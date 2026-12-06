@@ -1,5 +1,5 @@
 {
-  "contentHash": "b8bc6d401e0b1411",
+  "contentHash": "90378279ec56b213",
   "projects": [
     {
       "slug": "biotechnick",
@@ -912,6 +912,31 @@
       "relatedProject": "biotechnick",
       "bodyHash": "e2bb5b1f5eb0",
       "excerpt": "A friend of mine makes riddim and dubstep as BIOTECHNICK. He was having a rough week, so I built him a page: his tracks, a lot of glow, and …"
+    },
+    {
+      "slug": "qwen4-faster-build-three-gpus",
+      "title": "Qwen4 was two days old. The published build left 7.6 GB unquantized",
+      "summary": "Qwen4-35B-A3B came out on 2026-12-04. The fastest build I could download quantizes the experts and leaves the attention layers in full precision. Converting those to FP8 with a CPU-only script, and drafting one token ahead instead of three, took a DGX Spark from 40 to 55 tokens a second, fit the full 262K window on a 32 GB card, and raised one RTX PRO 6000 from about 1,160 to about 1,400 tokens a second at 32 parallel requests. On GSM8K, MMLU and MATH-500 the two builds give the same scores. The build is on Hugging Face.",
+      "tags": [
+        "quantization",
+        "nvfp4",
+        "fp8",
+        "sglang",
+        "qwen4",
+        "speculative-decoding",
+        "moe",
+        "local-inference",
+        "hugging-face"
+      ],
+      "date": "2026-12-05",
+      "readingMinutes": 9,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "40 → 55 tok/s",
+        "label": "Qwen4-35B-A3B on a DGX Spark"
+      },
+      "bodyHash": "6472123a6c81",
+      "excerpt": "Qwen4-35B-A3B was released on 2026-12-04 under Apache-2.0. It is a mixture-of-experts model: 35B parameters, about 3B active per token, 40 …"
     },
     {
       "slug": "hot-experts-on-the-fast-cards",
