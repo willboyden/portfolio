@@ -108,10 +108,39 @@ On the big card a single stream does not care, but under load every step removed
 worse again (1,086 at 32 requests). Draft length is a pure speed setting: drafted tokens are verified by the full
 model before they are emitted.
 
-A caution on scope (added 2026-12-05): that test is not an agent loop. Agentic coding, with tool calls and edits
-that repeat text already in the context, usually accepts more drafted tokens, and longer drafts tend to pay off
-there. I am measuring draft length on an agentic-coding workload next and will add the numbers here; until then,
-treat one step as the result for single-turn generation only.
+## On an agent loop the answer moves (added later on 2026-12-05)
+
+That test is not how I mostly use these machines. Agentic coding is tool calls, short edits and text that repeats
+what is already in the context, and the usual advice there is three to five draft tokens. So I ran the sweep again
+on an agentic-coding gate: a synthetic repository in the system prompt, three tools, a bug to read, fix and test,
+with thinking on. One agent for four rounds, then a crowd of agents at once, each with its own repository. Every
+setting ran once on each of two machines of a kind.
+
+| Draft steps | DGX Spark, one agent (two boxes) | DGX Spark, 8 agents | RTX PRO 6000, one agent | RTX PRO 6000, 32 agents |
+|:--|--:|--:|--:|--:|
+| 1 | 62.7, 60.9 | 84.5, 84.1 | 280 | 551 |
+| 2 | 55.2, 66.2 | 86.6, 90.2 | 316 | 544 |
+| 3 | 57.9, 55.3 | 86.4, 82.9 | 310 | 526 |
+| 4 | 50.8, 51.6 | 77.2, 77.4 | 291 | 495 |
+| 5 | 47.6, 45.7 | 76.1, 75.5 | 272 | 493 |
+
+The picture changes, though not all the way to "three to five":
+
+- **One agent on the RTX PRO 6000 wants two or three steps.** 316 and 310 tokens a second against 280 with one
+  step. A second card showed the same order.
+- **A crowd does not care between one and three.** With 32 agents on the big card, and 8 on the Spark, the three
+  shortest settings are within a few percent of each other.
+- **Four and five lose everywhere**, by 10 to 25%.
+
+The reason is in the engine's counters. With one step it emits 1.87 tokens per round, so 87% of first guesses are
+right. With two it is 2.4, with three 2.6, with four 2.75 and with five 2.8. Each extra step makes every round more
+expensive and the later guesses are right less and less often. For this model's built-in draft head, acceptance on
+an agent loop is no higher than on free-running code.
+
+So my settings are now: **two steps for an agentic lane**, one step for a lane that mostly serves many single-turn
+generations, and never four or more with the built-in head. The single-turn result above still stands for that
+workload; it just was not the whole answer. The lesson is the old one: measure the setting on the work you
+actually do.
 
 ## The separate drafter: fastest alone, slowest in a crowd
 
@@ -136,9 +165,11 @@ samples with thinking on and temperature 0.
 | GSM8K, 1,315 problems both answered | 97.49% | 97.41% | 11 problems: 6 to 5 |
 | MMLU, 2,918 sampled questions both answered | 91.06% | 91.33% | 90 questions: 41 to 49 |
 | MATH-500, 495 problems both answered | 81.82% | 81.82% | 28 problems: 14 to 14 |
+| MMLU-Pro, 2,717 sampled questions both answered | 87.15% | 87.56% | 105 questions: 47 to 58 |
+| DROP, 1,933 sampled questions both answered | 95.60% | 96.02% | 30 questions: 11 to 19 |
 
-An exact McNemar test on the disagreements gives p = 1.00, 0.46 and 1.00. There is no difference these three can
-see. Two cautions belong next to that table. GSM8K and MMLU are easy for this model, so they bound a loss rather
+An exact McNemar test on the disagreements gives p = 1.00, 0.46, 1.00, 0.33 and 0.20. There is no difference these
+five can see (MMLU-Pro and DROP were added later the same day). Two cautions belong next to that table. GSM8K and MMLU are easy for this model, so they bound a loss rather
 than prove equality on harder work. And scoring matters more than I expected: the evaluation harness's own GSM8K
 scorer reads the text after "The answer is" literally, so `**25**.` counts as wrong, and it reported about 70% for
 both builds. I rescored from the saved answers on the last number in that sentence. The MATH-500 figures are the
@@ -169,8 +200,8 @@ Two runs of the same build differ by 2–4 questions there, which is why I went 
   own FP8 file is a far stronger statement than a small error number.
 - **Do not trust one pair of runs for a 10% claim.** Alternate the starts, or bracket the variant with two baseline
   runs. Several of my early "results" were noise, and one was caused by which card the desktop was drawn on.
-- **Model-card settings are a starting point.** Three draft steps was presumably tuned on different hardware and a
-  different workload. One step won on all of mine.
+- **Model-card settings are a starting point, and so are mine.** Three draft steps lost to one on single-turn
+  generation and to two on agent loops. Which is right depends on the workload.
 - **Benchmark both builds on the same questions** and look at the disagreements, not only at two percentages.
 
 The flags per machine, the conversion steps and the measurement method are on the

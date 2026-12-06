@@ -1,5 +1,5 @@
 {
-  "contentHash": "a58381269f08c3fa",
+  "contentHash": "afffa40cab1bec4b",
   "projects": [
     {
       "slug": "biotechnick",
@@ -929,13 +929,13 @@
         "hugging-face"
       ],
       "date": "2026-12-05",
-      "readingMinutes": 9,
+      "readingMinutes": 11,
       "series": "AI engineering notes",
       "keyMetric": {
         "value": "40 → 55 tok/s",
         "label": "Qwen4-35B-A3B on a DGX Spark"
       },
-      "bodyHash": "114663756aef",
+      "bodyHash": "00331de0e410",
       "excerpt": "Qwen4-35B-A3B was released on 2026-12-04 under Apache-2.0. It is a mixture-of-experts model: 35B parameters, about 3B active per token, 40 …"
     },
     {
@@ -2325,7 +2325,7 @@
       "date": "2026-12-05",
       "hardware": "1 × RTX PRO 6000 Blackwell (96 GB), or 1 × NVIDIA GB10 (DGX Spark class, 128 GB unified), or 1 × RTX 5090 (32 GB)",
       "model": "Qwen4-35B-A3B, NVFP4 experts (RadixArk quant, rev 7d83fac) with attention and shared experts converted to block FP8",
-      "engine": "SGLang Qwen4 day-one image · tensor-parallel 1 · built-in draft head, 1 step (or the DFlash2 drafter)",
+      "engine": "SGLang Qwen4 day-one image · tensor-parallel 1 · built-in draft head, 1-2 steps (or the DFlash2 drafter)",
       "status": "in-use",
       "results": [
         {
@@ -2353,8 +2353,8 @@
           "value": "22.0 GB (23.0 GB)"
         }
       ],
-      "readingMinutes": 11,
-      "bodyHash": "42c6214e4daa"
+      "readingMinutes": 12,
+      "bodyHash": "e1ee2e01a6c9"
     },
     {
       "slug": "deepseek-v41-flash-1017-nvfp4-four-gb10",

@@ -10,7 +10,7 @@ tags: [qwen4, sglang, nvfp4, fp8, gb10, rtx-5090, speculative-decoding, local-in
 date: 2026-12-05
 hardware: 1 × RTX PRO 6000 Blackwell (96 GB), or 1 × NVIDIA GB10 (DGX Spark class, 128 GB unified), or 1 × RTX 5090 (32 GB)
 model: Qwen4-35B-A3B, NVFP4 experts (RadixArk quant, rev 7d83fac) with attention and shared experts converted to block FP8
-engine: SGLang Qwen4 day-one image · tensor-parallel 1 · built-in draft head, 1 step (or the DFlash2 drafter)
+engine: SGLang Qwen4 day-one image · tensor-parallel 1 · built-in draft head, 1-2 steps (or the DFlash2 drafter)
 status: in-use
 results:
   - GB10, one stream = 55 tok/s (published build and settings 40)
@@ -68,6 +68,9 @@ with its model-card settings on the same machine.
 | Weights on the GPU | 22.0 GB (23.0 GB) |
 | GSM8K, 1,315 problems both builds answered | 97.41% (97.49%); they disagree on 11 problems, 5 to 6 |
 | MMLU, 2,918 sampled questions both builds answered | 91.33% (91.06%); they disagree on 90 questions, 49 to 41 |
+
+Updated 2026-12-05: draft length measured on an agent loop (two steps for agentic coding; see Launch), and MMLU-Pro,
+DROP and MATH-500 added to the comparison in the write-up linked below.
 
 How each of these was measured is in [How I measured](#how-i-measured).
 
@@ -149,8 +152,10 @@ Everything except the draft length is the command on RadixArk's model card with 
 this card. What I changed:
 
 - `--speculative-num-steps 1 --speculative-num-draft-tokens 2`: one draft step instead of three. Draft tokens are
-  always steps plus one. Measured on single-turn generation (see How I measured); agent loops usually accept
-  more drafted tokens, so test 3 or more steps on your own agentic workload before settling on one.
+  always steps plus one. One step is the fastest for single-turn generation. For agentic coding use two
+  (`--speculative-num-steps 2 --speculative-num-draft-tokens 3`): on the RTX PRO 6000 one agent decoded at 316 tok/s
+  with two steps against 280 with one, and on the GB10 box one to three steps were level. Four or more steps were
+  slower on every machine and workload.
 
 Per machine:
 
@@ -211,7 +216,9 @@ currency signs removed (the harness's literal scorer counts `**25**.` as wrong).
 both builds answered: 4 GSM8K requests failed at my rate limiter, and on MMLU 45 and 54 answers were empty because
 the thinking used the whole output cap. Counting those as wrong, MMLU reads 89.17% for the published build and 89.23%
 for mine. An exact McNemar test on the disagreements gives p = 1.00 and p = 0.46: no difference these benchmarks can
-see. Both are easy for this model, so they bound a loss; they do not prove equality on harder work.
+see. Both are easy for this model, so they bound a loss; they do not prove equality on harder work. Three more
+benchmarks and the agent-loop draft sweep are in the
+[write-up](https://willboyden.github.io/portfolio/writing/qwen4-faster-build-three-gpus/).
 
 ## How I got here
 
