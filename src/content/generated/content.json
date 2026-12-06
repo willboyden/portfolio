@@ -1,5 +1,5 @@
 {
-  "contentHash": "acadd17311f26a5b",
+  "contentHash": "b8bc6d401e0b1411",
   "projects": [
     {
       "slug": "biotechnick",
@@ -2259,6 +2259,54 @@
     }
   ],
   "recipes": [
+    {
+      "slug": "qwen4-35b-a3b-nvfp4-fp8-one-gpu",
+      "title": "Qwen4-35B-A3B (NVFP4 + FP8) on one GPU, three ways",
+      "summary": "Qwen4-35B-A3B on SGLang with attention layers also in FP8 and a one-step draft. 55 tok/s on a GB10 box against 40, and the 262K window fits in 32 GB.",
+      "tags": [
+        "qwen4",
+        "sglang",
+        "nvfp4",
+        "fp8",
+        "gb10",
+        "rtx-5090",
+        "speculative-decoding",
+        "local-inference"
+      ],
+      "date": "2026-12-05",
+      "hardware": "1 × RTX PRO 6000 Blackwell (96 GB), or 1 × NVIDIA GB10 (DGX Spark class, 128 GB unified), or 1 × RTX 5090 (32 GB)",
+      "model": "Qwen4-35B-A3B, NVFP4 experts (RadixArk quant, rev 7d83fac) with attention and shared experts converted to block FP8",
+      "engine": "SGLang Qwen4 day-one image · tensor-parallel 1 · built-in draft head, 1 step (or the DFlash2 drafter)",
+      "status": "in-use",
+      "results": [
+        {
+          "label": "GB10, one stream",
+          "value": "55 tok/s (published build and settings 40)"
+        },
+        {
+          "label": "GB10, 8 requests at once",
+          "value": "165 tok/s in total (127)"
+        },
+        {
+          "label": "RTX PRO 6000, 32 requests at once",
+          "value": "1,382–1,449 tok/s in total (1,157–1,167)"
+        },
+        {
+          "label": "RTX PRO 6000, one stream with the DFlash2 drafter",
+          "value": "312 tok/s (275)"
+        },
+        {
+          "label": "RTX 5090, window with drafting on",
+          "value": "262,144 tokens (65,536)"
+        },
+        {
+          "label": "Weights on the GPU",
+          "value": "22.0 GB (23.0 GB)"
+        }
+      ],
+      "readingMinutes": 11,
+      "bodyHash": "da40df0b1c1a"
+    },
     {
       "slug": "deepseek-v41-flash-1017-nvfp4-four-gb10",
       "title": "DeepSeek-V4.1-Flash-1017 (NVFP4) on four GB10 boxes",
