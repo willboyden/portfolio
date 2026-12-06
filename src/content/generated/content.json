@@ -1,5 +1,5 @@
 {
-  "contentHash": "90378279ec56b213",
+  "contentHash": "1b5ff16b27e8ffa7",
   "projects": [
     {
       "slug": "biotechnick",
@@ -937,6 +937,30 @@
       },
       "bodyHash": "6472123a6c81",
       "excerpt": "Qwen4-35B-A3B was released on 2026-12-04 under Apache-2.0. It is a mixture-of-experts model: 35B parameters, about 3B active per token, 40 …"
+    },
+    {
+      "slug": "qwen4-one-spark-or-four",
+      "title": "One DGX Spark or four? Splitting a model that already fits",
+      "summary": "Qwen4-35B-A3B fits on one DGX Spark. I ran it as one engine split across four of them anyway, over 200 GbE. One stream went from 58 to 86 tokens a second and the KV cache grew from 2.2 million to 11.5 million tokens, but four times the hardware bought about 1.5 to 1.7 times the speed. Here is what the split is good for, what it is not, and what four separate engines would do with the same boxes.",
+      "tags": [
+        "dgx-spark",
+        "gb10",
+        "tensor-parallel",
+        "sglang",
+        "qwen4",
+        "roce",
+        "moe",
+        "local-inference"
+      ],
+      "date": "2026-12-05",
+      "readingMinutes": 5,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "58 → 86 tok/s",
+        "label": "Qwen4-35B-A3B, one stream: 1 Spark → 4 Sparks"
+      },
+      "bodyHash": "2c3dcf097a76",
+      "excerpt": "Splitting a model across machines is usually something you do because you have to: the model does not fit on one. Qwen4-35B-A3B does fit …"
     },
     {
       "slug": "hot-experts-on-the-fast-cards",
