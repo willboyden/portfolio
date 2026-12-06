@@ -149,7 +149,8 @@ Everything except the draft length is the command on RadixArk's model card with 
 this card. What I changed:
 
 - `--speculative-num-steps 1 --speculative-num-draft-tokens 2`: one draft step instead of three. Draft tokens are
-  always steps plus one.
+  always steps plus one. Measured on single-turn generation (see How I measured); agent loops usually accept
+  more drafted tokens, so test 3 or more steps on your own agentic workload before settling on one.
 
 Per machine:
 

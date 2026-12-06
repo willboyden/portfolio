@@ -1,5 +1,5 @@
 {
-  "contentHash": "1b5ff16b27e8ffa7",
+  "contentHash": "a58381269f08c3fa",
   "projects": [
     {
       "slug": "biotechnick",
@@ -935,7 +935,7 @@
         "value": "40 → 55 tok/s",
         "label": "Qwen4-35B-A3B on a DGX Spark"
       },
-      "bodyHash": "6472123a6c81",
+      "bodyHash": "114663756aef",
       "excerpt": "Qwen4-35B-A3B was released on 2026-12-04 under Apache-2.0. It is a mixture-of-experts model: 35B parameters, about 3B active per token, 40 …"
     },
     {
@@ -2354,7 +2354,7 @@
         }
       ],
       "readingMinutes": 11,
-      "bodyHash": "da40df0b1c1a"
+      "bodyHash": "42c6214e4daa"
     },
     {
       "slug": "deepseek-v41-flash-1017-nvfp4-four-gb10",

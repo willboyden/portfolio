@@ -94,7 +94,8 @@ Qwen4 ships a small draft head: it guesses the next few tokens, and the full mod
 The model card sets it to three steps ahead. Each extra step makes every decoding round more expensive, and pays off
 only when the later guesses are usually right.
 
-I swept it. One step was faster than three on every machine, with either build:
+I swept it on my speed test, which is single-turn generation: a 7.3K-token prompt and 1,024 new tokens. There, one
+step was faster than three on every machine, with either build:
 
 | Machine | 3 steps | 2 steps | 1 step |
 |:--|--:|--:|--:|
@@ -106,6 +107,11 @@ I swept it. One step was faster than three on every machine, with either build:
 On the big card a single stream does not care, but under load every step removed adds throughput. Four steps was
 worse again (1,086 at 32 requests). Draft length is a pure speed setting: drafted tokens are verified by the full
 model before they are emitted.
+
+A caution on scope (added 2026-12-05): that test is not an agent loop. Agentic coding, with tool calls and edits
+that repeat text already in the context, usually accepts more drafted tokens, and longer drafts tend to pay off
+there. I am measuring draft length on an agentic-coding workload next and will add the numbers here; until then,
+treat one step as the result for single-turn generation only.
 
 ## The separate drafter: fastest alone, slowest in a crowd
 
