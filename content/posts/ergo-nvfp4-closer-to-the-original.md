@@ -1,24 +1,27 @@
 ---
-# Every measurement below was made in my lab from 2026-12-06 to 2026-12-08 (source: my private lab notes); the
+# Every measurement below was made in my lab from 2026-12-06 to 2026-12-09 (source: my private lab notes); the
 # model's sizes and parameter counts are from its Hugging Face pages.
 # Host names, addresses, ports and file paths are left out on purpose.
 title: "Amazon Ergo in 4 bits, made from the original"
 slug: ergo-nvfp4-closer-to-the-original
 summary: >-
   Amazon Ergo is a 1.1-trillion-parameter mixture-of-experts model, released in BF16 (2.2 TB) and in an official
-  4-bit MXFP4 build. I made my own 4-bit build straight from the BF16 original, with NVFP4 experts and GPTQ rounding,
-  then measured the whole model against the original, a model no machine here can serve, by running it one layer at
-  a time. On code and documentation the new build has 30% less KL divergence from the original than the official
-  build. On benchmarks it is slightly lower on all five, significantly so on MMLU-Pro, where it more often leaves out
-  the final answer line. A second check against the original showed that the habit is the original's own: my build
-  keeps it, and Amazon's build departs from it. The build is not published yet; version 3, calibrated on chat text
-  and on the original's own activations, is coming soon.
+  4-bit MXFP4 build. I made my own 4-bit build straight from the BF16 original, with NVFP4 experts and GPTQ rounding
+  calibrated on the original's own activations, then measured the whole model against the original, a model no
+  machine here can serve, by running it one layer at a time. Version 3 has 30% less KL divergence from the original
+  than the official build on code and documentation, and 29 to 38% less on 302 chat-formatted benchmark answers
+  picked for the check.
+  On five benchmarks, scored by the final answer and compared question by question, it shows no significant
+  difference from the official build, and it is on Hugging Face.
 tags: [quantization, nvfp4, gptq, vllm, moe, amazon-ergo, local-inference, evaluation]
 date: 2026-12-08
-keyMetric: "KL divergence from the BF16 original, code and docs = 0.0128→0.0090"
+keyMetric: "KL divergence from the BF16 original on 312 held-out texts = 0.212→0.144"
 series: AI engineering notes
 relatedPosts: [hot-experts-on-the-fast-cards, one-model-across-five-machines, qwen4-faster-build-three-gpus]
 ---
+
+*Updated 2026-12-09: version 3 is finished and measured, and this post now describes it. Version 2's benchmark
+results stay below, because they are why version 3 was made the way it was.*
 
 [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo-bf16) came out with three sets of weights: the original in BF16
 (2.22 TB) and two quantized builds from Amazon, [MXFP8](https://huggingface.co/Amazon-FMR/Ergo-mxfp8) (1.17 TB) and
@@ -30,16 +33,15 @@ The MXFP4 build is the smallest of the three, and it is the one I ran first, on 
 [five-machine engine](/writing/hot-experts-on-the-fast-cards). Then I asked a simple question: could a 4-bit build
 made straight from the BF16 original be a closer copy of the model than the official one?
 
-It can. My build has 30% less KL divergence from the original on code and documentation that were not in its
-calibration text, measured over the whole model. On five task benchmarks, compared question by question with the
-official build, it scores slightly lower on all five: within noise on four, but 1.3 points lower on MMLU-Pro, which
-is significant, and the five pooled lean significantly the same way. Most of the MMLU-Pro gap comes from one habit:
-my build more often leaves out the "Answer: X" line the prompt asks for. A check against the original then showed
-whose habit that is: the original's. Where my build stopped without the line, the original would have stopped too,
-about as often; Amazon's build would more often have gone on to write it. My rule is that a build that does
-significantly worse on any benchmark, or on all of them pooled, is not published, so this version stays in the lab
-and is not on Hugging Face. Version 3 is on its way. This post covers how the build was made, how I measured a model
-that does not fit on any machine I have, what the benchmarks found, and what comes next.
+It can. Version 3 of my build has 30% less KL divergence from the original than the official build on code and
+documentation, and 29 to 38% less on the 302 chat-formatted benchmark answers I picked for the check, measured over
+the whole model on texts that were not in its calibration text. On five benchmarks, scored by the final answer and compared question by
+question, it shows no significant difference from the official build, on any one of them or pooled, so it is now
+on [Hugging Face](https://huggingface.co/willyb23/Ergo-NVFP4). Getting there took one more round than I planned: version 2
+was already as close to the original on code, but it scored significantly lower on MMLU-Pro, and a build that does
+significantly worse on any benchmark (scored by the final answer), or on all of them pooled, does not go on Hugging Face. This post covers how the build
+is made, how I measured a model that does not fit on any machine I have, what the benchmarks found for both
+versions, and what comes next.
 
 ## A copy, not a copy of a copy
 
@@ -54,13 +56,24 @@ matrix. Finer scales follow the weights more closely, for 5% more space: 660 GB 
 experts are 4-bit, in both builds; everything else, attention, the shared experts, the routers, the embeddings and
 the head, stays exactly as Amazon released it, byte for byte.
 
-## Rounding with the model's own activations
+## Rounding with the original's own activations
 
 Plain rounding treats every weight as equally important. GPTQ does not: it rounds a matrix one column at a time and
 moves each column's rounding error onto the columns not yet rounded, in the directions the matrix's real inputs use
-least. For that it needs real inputs. So I ran about 306,000 tokens of public code and prose through the whole model
-and kept, for each of the 63 expert layers, the rows that actually reach it, routed by the layer's own router. The
-original cannot run whole here, so those activations came from Amazon's MXFP4 build, a close stand-in.
+least. For that it needs real inputs, and version 3 takes them from the original itself. About 306,000 tokens of
+public code and prose
+(files that ship in vLLM's container image: Python and C++ code from open-source projects, vLLM among them,
+the Python language reference, READMEs, a list of word definitions and one public-domain book)
+and 480 chat and coding conversations, about 606,000 positions in all, went through the BF16 original one layer at a time, by the
+same pass that measures it (below), and for each of the 63 expert layers I kept the rows that actually reach it,
+routed by the layer's own router.
+
+The conversations are there so that chat answers are rounded as carefully as code. Their questions come from
+MMLU's auxiliary-training and validation splits and the training splits of GSM8K and DROP, plus open questions and
+coding requests, and none is identical to any of the 28,833 distinct test questions and passages of the five
+benchmarks below (an exact-match check, after normalizing the text). Their answer-format instructions are worded differently from the benchmarks' own, and
+the answers were written by version 2 at Amazon's recommended sampling settings. Version 2 had taken its rows from the code and prose alone, run through Amazon's MXFP4
+build as a stand-in for the original.
 
 Then, for each of the 16,128 experts:
 
@@ -74,7 +87,7 @@ Then, for each of the 16,128 experts:
 - of plain rounding and two GPTQ variants, the one closest to the original on the expert's own calibration rows is
   kept.
 
-The conversion ran on the two RTX PRO 6000 cards, one layer at a time, in about eight hours.
+The conversion ran on the two RTX PRO 6000 cards, one layer at a time, in about five hours.
 
 ## Measuring against a model that does not fit
 
@@ -87,44 +100,91 @@ pass, and a single pass needs only one layer at a time: every text's hidden stat
 up to layer 63, then the head, with one layer's 35 GB in memory at a time. I wrote that pass from vLLM's own
 implementation of Ergo and checked it against vLLM on a three-layer cut of the model: with the same weights, its
 numbers differ from vLLM's by a median of 0.016 to 0.021 in log-probability, about what vLLM differs from itself
-between two of its own modes (0.015). It ran overnight on the workstation's CPU, at low priority, while the
-benchmarks below kept the GPUs busy: about two hours for ten texts, the original and three builds, reading the
-2.2 TB of weights from disk once, a layer at a time.
+between two of its own modes (0.015).
 
 One piece of code computes the original and every 4-bit build, and only their routed experts differ, so the
-comparison has no kernel noise in it at all. The texts are three source files and one README of the vLLM project,
-none of them in the calibration text:
+comparison has no kernel noise in it at all. For version 3 the check took 81 minutes on one RTX PRO 6000 for 312
+texts, none of them in any calibration text. They are not a random sample, though:
 
-| 23,520 positions of code and documentation | KL divergence from the original | Same top token | NLL |
+- ten are excerpts of three source files and one README of the vLLM project. Other files of that project are part
+  of the calibration text, so this is the kind of text the builds were calibrated on;
+- 302 are chat-formatted benchmark questions with the answers that Amazon's build and version 2 wrote: the 75 GSM8K
+  questions that both answered correctly but worded differently, each with both answers, and the 152 MMLU and
+  MMLU-Pro answers that ended without their answer line (more on those below). I picked them to study those two
+  habits.
+
+| KL divergence from the original / same top token | Version 3 | Version 2 | Amazon MXFP4 |
 |:--|--:|--:|--:|
-| BF16 original | 0 | 100% | 0.8575 |
-| **NVFP4, this build** | **0.0090** | **97.0%** | **0.8588** |
-| MXFP4, Amazon's build | 0.0128 | 96.4% | 0.8596 |
+| Code and documentation (10 texts, 23,520 positions) | **0.0092 / 96.9%** | 0.0093 / 96.9% | 0.0132 / 96.3% |
+| GSM8K answers, chat-formatted (150 texts, 43,039 positions) | **0.119 / 90.9%** | 0.154 / 89.2% | 0.192 / 89.9% |
+| MMLU and MMLU-Pro answers, chat-formatted (152 texts, 51,836 positions) | **0.225 / 86.2%** | 0.253 / 85.8% | 0.319 / 84.9% |
+| All 312 texts (118,395 positions) | **0.144 / 90.0%** | 0.168 / 89.3% | 0.212 / 89.0% |
 
-That is 30% less KL divergence from the original, lower on each of the ten texts, and 18% less by the mean distance
-of the next token's log-probability. On chat-formatted math, 75 GSM8K questions picked because the two builds wrote
-their answers differently, the new build is closer too, by less: a KL divergence of 0.151 against 0.162, lower for 54
-of the 75 questions, with the gain on the answer tokens, though there it picks the original's top token slightly
-less often (89.2% against 90.2%). The served engines tell the same story on the same ten texts of code and docs:
-the same texts through each running build put this build at a mean distance of 0.055 from the original's
-log-probabilities and Amazon's at 0.066 to 0.068, with repeat runs within 0.002 of each other.
+Version 3 is closer to the original than Amazon's build on each of the ten code and documentation excerpts and on
+300 of the 302 chat texts. Against version 2 the new calibration shows exactly where it was meant to: the chat texts
+are 22% and 11% closer (closer on 276 of 302), and code and documentation, the kind of text version 2 was already
+calibrated on, stay where they were. (The first version of this post gave 0.0090 and 0.0128 for version 2 and
+Amazon's build on the code and documentation: that run was on the CPU, this one on a GPU.)
+
+On the chat texts most of the divergence sits in the question part of each text, which no build wrote, so the
+answers deserve a look of their own. On the answer tokens alone, the mean distance of the next token's
+log-probability from the original's is 0.040 against Amazon's 0.052 on GSM8K, and 0.093 against 0.117 on the
+multiple-choice answers.
 
 ## The step that counted
 
 The same layout with plain rounding, before GPTQ, is further from the original than Amazon's build: a KL divergence
-of 0.0156. Layer by layer it had looked better than Amazon's in all 63 layers; only the whole-model measurement showed
-that this was not the whole story, and that GPTQ, which takes 42% off the divergence, is the step that counted. It
-also changed how I judge a build from now on: the whole model against the original, not one layer at a time.
+of 0.0156 on the code and documentation, about 1.7 times version 3's. Layer by layer it had looked better than
+Amazon's in all 63 layers; only the whole-model measurement showed that this was not the whole story, and that GPTQ is
+the step that counted. It also changed how I judge a build: the whole model against the original, not one layer at
+a time.
 
 ## Benchmarks
 
-Both builds ran the same five benchmarks with the same engine software and the same settings (NeMo Evaluator,
+Every build ran the same five benchmarks with the same engine software and the same settings (NeMo Evaluator,
 temperature 0, up to 4,096 new tokens, Ergo's reasoning block closed, so it reasons inside its answer, and the same
 questions), and I compared them question by question. vLLM runs Amazon's MXFP4 experts on 8-bit activations, as
-Ergo's reference implementation does, and this build's NVFP4 experts on 16-bit ones. No coding or agentic benchmark
-has been run yet.
+Ergo's reference implementation does, and my NVFP4 experts on 16-bit ones. The original itself cannot be served
+here, so the benchmarks compare the two 4-bit builds with each other, not with the original. No coding or agentic
+benchmark has been run yet.
 
-| Benchmark (questions) | This build | Amazon MXFP4 | Right only here / only there | p (McNemar) |
+Version 3 against Amazon's build:
+
+| Benchmark (questions) | Version 3 | Amazon MXFP4 | Right only here / only there | p (McNemar) |
+|:--|--:|--:|--:|--:|
+| GSM8K (1,319, all) | 95.2% | 95.1% | 26 / 24 | 0.89 |
+| MMLU (3,000) | 88.4% | 88.8% | 105 / 116 | 0.50 |
+| DROP (2,000) | 91.8% | 91.9% | 37 / 39 | 0.91 |
+| MMLU-Pro (3,000) | 79.2% | 78.9% | 160 / 151 | 0.65 |
+| MATH-500 (500, all) | 86.4% | 89.2% | 22 / 36 | 0.087 |
+
+No benchmark shows a significant difference, and neither do the five pooled: 350 questions were right only in
+version 3 against 366 only in Amazon's build (p = 0.58). MATH-500 is the one place where version 3 is visibly lower,
+by 2.8 points. With 500 questions that is not significant (p = 0.087), but version 2 showed a similar gap, so it may
+be real.
+
+Against version 2, compared the same way, version 3 is significantly better on MMLU-Pro (178 questions right only in
+version 3 against 131 only in version 2, p = 0.009) and within noise on the other four; pooled, 373 against 307
+(p = 0.013).
+
+GSM8K and MATH-500 are scored by the final answer however it is written: the number after "The answer is", and the
+last "Answer:" line with its LaTeX formatting removed. The benchmarks' own strict scorers give GSM8K 85.9%
+against 89.2% and MATH-500 50.6% against 47.6%.
+
+The strict GSM8K difference is significant (38 questions right only in version 3 against 81 only in Amazon's,
+p = 0.0001), and it is a real habit. Version 3, like version 2, more often writes a unit or a currency sign next to
+its final number ("32 hectares", "$45.00"), which an exact-match scorer counts as wrong, and it does so more often
+than the original would: at 55 places where Amazon's answer has the plain number, the probability of a word right
+after it is 0.24 for version 3, 0.14 for the original and 0.11 for Amazon's build. Calibrating on chat did not change
+this one (version 2: 0.26). The strict MATH-500 difference is not significant (p = 0.24).
+
+Against version 2, strict MATH-500 fell from 56.6% to 50.6% (47 questions right only in version 3, 77 only in
+version 2, p = 0.009) while the final-answer scores are level (86.4% against 86.8%): what moved is how the last line
+is written.
+
+Version 2, for the record:
+
+| Benchmark (questions) | Version 2 | Amazon MXFP4 | Right only here / only there | p (McNemar) |
 |:--|--:|--:|--:|--:|
 | GSM8K (1,319, all) | 94.7% | 95.1% | 31 / 36 | 0.63 |
 | MMLU (3,000) | 88.3% | 88.8% | 92 / 108 | 0.29 |
@@ -132,67 +192,63 @@ has been run yet.
 | MATH-500 (500, all) | 86.8% | 89.2% | 27 / 39 | 0.18 |
 | MMLU-Pro (3,000) | 77.6% | 78.9% | 149 / 187 | 0.043 |
 
-GSM8K and MATH-500 are scored by the final answer however it is written: the number after "The answer is", and the
-last "Answer:" line with its LaTeX formatting removed. The benchmarks' own strict scorers give GSM8K 86.1% against
-89.2% and MATH-500 56.6% against 47.6%.
+Version 2 was slightly lower on all five, within noise on four, but 1.3 points lower on MMLU-Pro (p = 0.043), and
+pooled, 336 questions were right only in version 2 against 418 only in Amazon's (p = 0.003). The answers showed where
+most of that came from. The multiple-choice prompts ask for a last line "Answer: X", and version 2 more often
+finished without it: on MMLU-Pro 123 of its answers ended without that line against 75 of Amazon's, and a missing
+line counts as wrong, whatever the answer above it says. Where both builds wrote the line, MMLU-Pro came out 96
+questions right only in version 2 against 90 only in Amazon's.
 
-Every difference is small, and four of the five are within noise on their own. For scale: Amazon's own build, run
-three times on GSM8K (once with its draft model), scored 95.1%, 95.6% and 96.2%; this build's 94.7% is just below all
-three. MMLU-Pro is the exception, 1.3 points lower with p = 0.043. And all five lean the same way: pooled, 336
-questions are right only here against 418 only there (p = 0.003).
+Whose habit is that? At every place where one of the builds had stopped without the line (152 answers from MMLU and
+MMLU-Pro), the one-layer-at-a-time pass computed the next token for the original and for both builds: end the turn
+here, or go on?
 
-The answers show where most of that comes from. The multiple-choice prompts ask for a last line "Answer: X", and my
-build more often finishes without it: on MMLU-Pro 123 of its answers end without that line against 75 of Amazon's,
-and on MMLU 57 against 30. Answers cut off at the 4,096-token limit are about equal for both builds. A missing line
-counts as wrong, whatever the answer above it says. On MMLU-Pro that accounts for the gap: where both builds wrote the
-line, 96 questions are right only here against 90 only there (71 against 71 on MMLU). Across all five benchmarks the
-questions both builds answered come out 258 against 279, within noise, but Amazon's build is still ahead on three of
-the five, so the small lean on DROP, GSM8K and MATH-500 is not the answer line. GSM8K showed a cousin of the same habit: my build writes "The answer is 32
-hectares" where Amazon's writes "32", and a check against the original at those points found the original between
-the two, nearer Amazon's.
-
-The answer line got the same kind of check, against the original itself. At every place where one of the builds
-had stopped without the line (152 answers from MMLU and MMLU-Pro), the one-layer-at-a-time pass computed the next
-token for the original and for both builds: end the turn here, or go on?
-
-| Where the answer stopped without the line | The original ends its turn | This build | Amazon's build |
+| Where the answer stopped without the line | The original ends its turn | Version 2 | Amazon's build |
 |:--|--:|--:|--:|
-| This build's answers (84) | 56 | 59 | 30 |
+| Version 2's answers (84) | 56 | 59 | 30 |
 | Amazon's answers (68) | 47 | 38 | 38 |
 
-(How many times ending the turn is each model's first choice.) At this build's stopping points the original ends
-its turn about as often as this build; Amazon's build would more often go on to write the line. At Amazon's
-stopping points the original ends even more often than either build. So the habit is the original's: here my build
-is the faithful copy, and Amazon's build follows the format instruction more often than the original would.
-MMLU-Pro rightly counts that difference; it is just not something the rounding took away.
+(How many times ending the turn is each model's first choice.) At version 2's stopping points the original ends its
+turn about as often as version 2; Amazon's build would more often go on to write the line. So the habit looks like
+the original's own: there version 2 was the faithful copy, and Amazon's build follows the format instruction more
+often than the original would. MMLU-Pro rightly counts that difference, and my rule counts it too. Version 3's answer is not to
+train the habit away, which would make the build a worse copy, but to round chat answers as carefully as code, from
+the original's own activations, with answer-format instructions in the calibration conversations.
+
+On the benchmarks it shows. On MMLU-Pro 81 of version 3's answers ended without the line, against 75 of Amazon's and
+123 of version 2's (another 87, 92 and 95 ran into the 4,096-token limit before reaching it), and on MMLU 49, against
+30 (and 5 more that could not be classified) and 57. Version 3 is not simply the more faithful copy here, though. In
+its own check, ending the turn was its first choice at 50 of version 2's 84 stopping points, where the original chose
+it 59 times and Amazon's build 31 (that run was on a GPU and the table above on the CPU, so the same model's counts
+differ by a few). At Amazon's 68 stopping points it stops first at 31, below both the original (49) and Amazon's
+build (43). On this one habit version 3 no longer copies the original: it goes on to write the answer line more often
+than the original would, while its predictions as a whole are closer to the original than version 2's.
 
 ## Six machines, one model
 
 The new build runs on the same engine as the earlier DeepSeek and MiniMax lanes: the two RTX PRO 6000 cards hold
 attention, the routers and each layer's most-used experts, and four DGX Sparks and an RTX 5090 serve the other
-experts. Loading NVFP4 experts into vLLM's Ergo took a small patch to its model file, six hunks, which will be published with
-the build.
+experts. Loading NVFP4 experts into vLLM's Ergo takes a small patch to its model file, six hunks,
+published with the build. Serving the whole model across the machines also uses my own multi-machine code on top of
+vLLM, which is not published.
 
 ## What's next
 
-- **Version 3, coming soon.** The same layout and the same GPTQ, with a better calibration, so that chat answers
-  stay as close to the original as code already does (the GSM8K unit habit is one place where this build still
-  drifts from the original's answer style). The calibration text gains about 420 chat conversations: questions from training splits, never a benchmark's test questions, with
-  answer-format instructions worded differently from the benchmarks' own, answered by the current build, part of them
-  with its reasoning in its own block, plus 60 coding requests. And the calibration rows will come from the original BF16
-  model itself, computed one layer at a time by the same pass that measured it, instead of from Amazon's 4-bit
-  build. Version 3 goes through the same whole-model check and the same five paired benchmarks, and once it passes
-  it goes on Hugging Face.
-- **Speed.** Amazon also publishes a small draft model for Ergo. Next after that is speculative decoding with it,
-  tuned on agent loops, which is how I use these models most: coding agents with long contexts.
-- **A long-context layout.** A 262,144-token context window on the machines that stay in the cluster: the four DGX
-  Sparks and the two RTX PRO 6000 cards.
-- **Ergo's own reasoning.** Ergo always reasons. The benchmarks here ran with its reasoning block closed, so it
-  reasoned inside its answers, and every benchmark number above comes from that setting. Next come the same
-  benchmarks with the reasoning in its own block, the way Ergo is meant to run, and agent-loop tests at 1, 8 and 32
-  agents at once.
-- **The original as a yardstick.** The whole-model check takes about two hours on a CPU, so every future build gets
-  it before it ships, with chat-formatted text alongside code and prose.
+Version 3 is on Hugging Face as [willyb23/Ergo-NVFP4](https://huggingface.co/willyb23/Ergo-NVFP4). Its card has the method, these measurements and the
+vLLM patch. Next:
+
+- **Speed.** Amazon also publishes a small draft model for Ergo. Next is speculative decoding with it, tuned on agent
+  loops, which is how I use these models most: coding agents with long contexts.
+- **A long-context layout.** A 262,144-token context window on the machines that stay in the cluster, the four DGX
+  Sparks and the two RTX PRO 6000 cards, without the RTX 5090.
+- **Ergo on four DGX Sparks alone, for agentic coding.** Ergo's experts do not all fit in the memory of four Sparks,
+  so the plan keeps the most-used experts in memory and reads the rest from each Spark's SSD, stored in the order the
+  engine reads them, inside Amazon's own engine. The first piece, an expert cache backed by the SSD, runs on a
+  cut-down model and gives the same outputs as the engine without it; next is the whole model with a 262,144-token
+  window. First without any loss of precision; storing rarely used experts in fewer bits comes after, and only if
+  the whole-model check and the benchmarks say it costs little.
+- **The original as a yardstick.** The whole-model check takes a little over an hour on one card, so every future
+  build gets it before it ships, with chat-formatted text alongside code and prose.
 
 This is an unofficial community build, not affiliated with or endorsed by Amazon. Ergo is released under the
 [Amazon Ergo Open-Weights License](https://huggingface.co/Amazon-FMR/Ergo-bf16/blob/main/LICENSE.md) and its
