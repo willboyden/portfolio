@@ -1,5 +1,5 @@
 {
-  "contentHash": "50786d0d7a7c8717",
+  "contentHash": "dd3d919b991df6b4",
   "projects": [
     {
       "slug": "biotechnick",
@@ -908,7 +908,7 @@
         "evaluation"
       ],
       "date": "2026-12-08",
-      "readingMinutes": 14,
+      "readingMinutes": 15,
       "series": "AI engineering notes",
       "keyMetric": {
         "value": "0.212→0.144",
@@ -919,7 +919,7 @@
         "one-model-across-five-machines",
         "qwen4-faster-build-three-gpus"
       ],
-      "bodyHash": "38f02ebac122",
+      "bodyHash": "c8d41fe23919",
       "excerpt": "Updated 2026-12-09: version 3 is finished and measured, and this post now describes it. Version 2's benchmark results stay below, because …"
     },
     {

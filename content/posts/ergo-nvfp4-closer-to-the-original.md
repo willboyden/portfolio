@@ -234,13 +234,20 @@ vLLM, which is not published.
 
 ## What's next
 
-Version 3 is on Hugging Face as [willyb23/Ergo-NVFP4](https://huggingface.co/willyb23/Ergo-NVFP4). Its card has the method, these measurements and the
+Version 3 is on Hugging Face as [willyb23/Ergo-NVFP4](https://huggingface.co/willyb23/Ergo-NVFP4). Its card has the method, the measurements above and the
 vLLM patch. Next:
 
-- **Speed.** Amazon also publishes a small draft model for Ergo. Next is speculative decoding with it, tuned on agent
-  loops, which is how I use these models most: coding agents with long contexts.
-- **A long-context layout.** A 262,144-token context window on the machines that stay in the cluster, the four DGX
-  Sparks and the two RTX PRO 6000 cards, without the RTX 5090.
+- **Speed.** Amazon also publishes a small draft model for Ergo. On 2026-12-09 speculative decoding with it ran on
+  this build for the first time: 38 tokens a second for one stream against 23 without it, and 32 against 22 tokens a
+  second of decode speed in a small coding-agent test loop (read a file, fix it, run its tests). On the full GSM8K
+  set a run with the draft model (on the 262,144-token layout described next) and the earlier run without it (a
+  shorter window and a different expert placement) show no significant difference (95.6% and 95.2%, scored by the
+  final answer; 18 questions right only with the draft model, 13 only without, p = 0.47); the two runs differ in more
+  than the draft model. These are single first measurements, and the gain depends on the kind of text; next is tuning
+  it on agent loops, which is how I use these models most: coding agents with long contexts.
+- **A long-context layout.** The same day the build ran with a 262,144-token context window for the first time and
+  answered a question about one line of a 259,000-token prompt correctly. That layout still uses the RTX 5090; next
+  is the same window on the machines that stay in the cluster, the four DGX Sparks and the two RTX PRO 6000 cards.
 - **Ergo on four DGX Sparks alone, for agentic coding.** Ergo's experts do not all fit in the memory of four Sparks,
   so the plan keeps the most-used experts in memory and reads the rest from each Spark's SSD, stored in the order the
   engine reads them, inside Amazon's own engine. The first piece, an expert cache backed by the SSD, runs on a
