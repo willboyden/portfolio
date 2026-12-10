@@ -246,8 +246,9 @@ vLLM patch. Next:
   than the draft model. These are single first measurements, and the gain depends on the kind of text; next is tuning
   it on agent loops, which is how I use these models most: coding agents with long contexts.
 - **A long-context layout.** The same day the build ran with a 262,144-token context window for the first time and
-  answered a question about one line of a 259,000-token prompt correctly. That layout still uses the RTX 5090; next
-  is the same window on the machines that stay in the cluster, the four DGX Sparks and the two RTX PRO 6000 cards.
+  answered a question about one line of a 259,000-token prompt correctly, and by the evening it did so without the
+  RTX 5090, on the four DGX Sparks and the two RTX PRO 6000 cards.
+  [The next post](/writing/ergo-262k-context-experts-in-ram) has how it fits and what each step cost.
 - **Ergo on four DGX Sparks alone, for agentic coding.** Ergo's experts do not all fit in the memory of four Sparks,
   so the plan keeps the most-used experts in memory and reads the rest from each Spark's SSD, stored in the order the
   engine reads them, inside Amazon's own engine. The first piece, an expert cache backed by the SSD, runs on a

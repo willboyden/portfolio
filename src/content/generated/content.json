@@ -1,5 +1,5 @@
 {
-  "contentHash": "dd3d919b991df6b4",
+  "contentHash": "d1d41bcf56169e2a",
   "projects": [
     {
       "slug": "biotechnick",
@@ -894,6 +894,37 @@
   ],
   "posts": [
     {
+      "slug": "ergo-262k-context-experts-in-ram",
+      "title": "Ergo at 262,144 tokens: a draft model, and experts that live in system RAM",
+      "summary": "My 4-bit build of Amazon Ergo, a 1.1-trillion-parameter mixture-of-experts model, started the day with a 40,960-token context window at 23 tokens a second. It ended it with the full 262,144 tokens and Amazon's draft model at about 38 tokens a second, on two RTX PRO 6000 cards and four DGX Sparks, without the RTX 5090 it had borrowed. The memory came from measuring instead of estimating, from repacking weights one expert at a time, and from keeping the model's least-used experts in the workstation's system RAM, where the cards read them over PCIe with the same results in my tests.",
+      "tags": [
+        "vllm",
+        "moe",
+        "amazon-ergo",
+        "speculative-decoding",
+        "long-context",
+        "dgx-spark",
+        "gb10",
+        "rtx-pro-6000",
+        "local-inference",
+        "performance"
+      ],
+      "date": "2026-12-09",
+      "readingMinutes": 12,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "40,960→262,144",
+        "label": "Context window of the served 1.1T model, in tokens"
+      },
+      "relatedPosts": [
+        "ergo-nvfp4-closer-to-the-original",
+        "hot-experts-on-the-fast-cards",
+        "one-model-across-five-machines"
+      ],
+      "bodyHash": "9322e9bcf7d0",
+      "excerpt": "The post before this one is about making a 4-bit build of Amazon Ergo and measuring it; the build is on Hugging Face. This one is about …"
+    },
+    {
       "slug": "ergo-nvfp4-closer-to-the-original",
       "title": "Amazon Ergo in 4 bits, made from the original",
       "summary": "Amazon Ergo is a 1.1-trillion-parameter mixture-of-experts model, released in BF16 (2.2 TB) and in an official 4-bit MXFP4 build. I made my own 4-bit build straight from the BF16 original, with NVFP4 experts and GPTQ rounding calibrated on the original's own activations, then measured the whole model against the original, a model no machine here can serve, by running it one layer at a time. Version 3 has 30% less KL divergence from the original than the official build on code and documentation, and 29 to 38% less on 302 chat-formatted benchmark answers picked for the check. On five benchmarks, scored by the final answer and compared question by question, it shows no significant difference from the official build, and it is on Hugging Face.",
@@ -919,7 +950,7 @@
         "one-model-across-five-machines",
         "qwen4-faster-build-three-gpus"
       ],
-      "bodyHash": "c8d41fe23919",
+      "bodyHash": "63414f6eb5c3",
       "excerpt": "Updated 2026-12-09: version 3 is finished and measured, and this post now describes it. Version 2's benchmark results stay below, because …"
     },
     {
