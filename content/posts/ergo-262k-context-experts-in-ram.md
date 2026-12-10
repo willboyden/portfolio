@@ -1,7 +1,7 @@
 ---
 # Every measurement below was made in my lab on 2026-12-09, except the GSM8K run without the draft model (the
-# evening of 2026-12-08) and the section "Round two, the same night" (the evening of 2026-12-09 to the morning
-# of 2026-12-10).
+# evening of 2026-12-08), the section "Round two, the same night" (the evening of 2026-12-09 to the morning
+# of 2026-12-10), and the section "Round three, the next day" and the numbers in "What's next" (2026-12-10).
 # Source: my private lab notes; the model's sizes are from its Hugging Face pages. Most speeds are single
 # measurements, and the text says where.
 # Host names, addresses, ports and file paths are left out on purpose.
@@ -10,7 +10,8 @@ slug: ergo-262k-context-experts-in-ram
 summary: >-
   My 4-bit build of Amazon Ergo, a 1.1-trillion-parameter mixture-of-experts model, started the day with a
   40,960-token context window at 23 tokens a second. It ended it with the full 262,144 tokens and Amazon's draft
-  model at about 38 tokens a second, on two RTX PRO 6000 cards and four DGX Sparks, without the RTX
+  model at about 38 tokens a second (about 40 after two more rounds of tuning, described at the end), on two RTX
+  PRO 6000 cards and four DGX Sparks, without the RTX
   5090 it had borrowed. The memory came from measuring instead of estimating, from repacking weights one expert at a
   time, and from keeping the model's least-used experts in the workstation's system RAM, where the cards read them
   over PCIe with the same results in my tests.
@@ -21,8 +22,10 @@ series: AI engineering notes
 relatedPosts: [ergo-nvfp4-closer-to-the-original, hot-experts-on-the-fast-cards, one-model-across-five-machines]
 ---
 
-*Updated 2026-12-10: a section on the rest of that night's work is added near the end ("Round two, the same
-night"): a cache that spills into system RAM, drafts verified as a block, and what did not work.*
+*Updated 2026-12-10: two sections are added near the end. "Round two, the same night": a cache that spills into
+system RAM, drafts verified as a block, and what did not work. "Round three, the next day": a placement fitted to
+replayed real coding sessions and a draft count that follows the load, together about 20% more speed for one
+stream on those sessions.*
 
 [The post before this one](/writing/ergo-nvfp4-closer-to-the-original) is about making a 4-bit build of
 [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo-bf16) and measuring it; the build is on
@@ -186,7 +189,7 @@ alone puts one of six at p = 0.02 up to about one time in seven.
 
 What it does not do well yet, plainly:
 
-- **A new long prompt is slow.** At under 1,000 tokens a second, a prompt that fills the window works out to
+- **A new long prompt is slow.** At about 1,000 tokens a second, a prompt that fills the window works out to
   more than four minutes before the first token. A conversation that grows pays only for what is new, so an agent
   feels this once, at the start, and again whenever its context is rebuilt.
 - **One long request nearly fills the cache.** There is room for one full window and a little more. Several agents
@@ -274,19 +277,80 @@ expert's 36 MiB. So by that fit about two thirds of a one-request step is the Sp
 timing of one Spark gives about 60%). The one fixed split I tried, fitted on half of the trace, cut the slowest
 Spark's reads by only about 2% on the other half, so I do not expect a fixed split to help.
 
+## Round three, the next day
+
+*Added 2026-12-10.* Two more changes made one stream about 20% faster on replays of my recent coding sessions:
+36.4 tokens a second against 30.4. Neither touches the model's weights or the rule by which a drafted token is
+accepted: one moves experts between machines, the other only sets how many drafted tokens are checked in a
+step. GSM8K, run twice after the changes, sits where it did before (table below).
+
+**A placement fitted to real work.** Which experts sit on the fast cards had been decided from a small routing
+trace (a log of which experts the model picked for each token): about 8,900 written tokens of mixed traffic. I
+recorded a larger one on this build: 143 requests replayed from 48 of my recent coding sessions (up to three
+turns of each, tool calls as text, at most 600 tokens written per request, thinking on), about 66,000 written
+tokens, plus a few thousand tokens of documents, general questions and agent loops. On the replayed sessions the
+old placement served 38.5% of the expert reads from the two cards, not the 49% it served on its own trace.
+Fitting a placement on one half of the sessions and counting on the other half gives 45 to 47%, where the old
+placement has 38 to 39% on the same halves. The lane's new placement is fitted on all of them. Measured with the
+same replay on a start with each placement, a step with one request is 7 to 9% shorter: 115 milliseconds instead
+of 127 with eight drafts. Counting what the slowest Spark has to read in each step of the trace predicts 7 to 8%,
+so the gain has its explanation.
+
+**Fewer drafts when one request is alone.** The night before, five drafts instead of eight had looked better for
+a single request, with an interval too wide to act on. A longer A/B test inside one start, on the replayed
+sessions, settles it: with one request active, five drafts write 7 to 8% more than eight on the old placement and
+9 to 11% more on the new one, and every 95% interval stays above +3%. From two requests on, eight stayed better
+in the test of the night before. The engine can switch by the number of active requests, so the lane now drafts
+five tokens for a lone request and eight otherwise; every draft is verified as before. Real sessions are harder
+to guess than my test loop: a step yields about 4.0 tokens with eight drafts there, against 4.7 to 4.8 in the
+loop, which is why shorter drafts pay.
+
+The lane's own check after round three:
+
+| | after round two | after round three |
+| --- | --- | --- |
+| one coding-agent test loop, while it writes | 35.4 tokens a second | 40.8 |
+| eight coding-agent test loops at once, in total | 58.5 tokens a second | 63.7 |
+| writing with 100,000 tokens of context | 29.1 tokens a second | 32.9 |
+| a new 100,000-token prompt, to its first token | about 100 seconds | about 96 |
+| GSM8K, two runs | 94.9% and 95.5% | 95.3% and 95.6% |
+
+Questions about one line of a 100,000-, 180,000- and 259,000-token prompt were answered correctly, and two
+100,000-token contexts that had left the cards' cache answered again after 2.3 and 2.4 seconds.
+
+How solid this is: the 20% rests on the replay, with 8,000 to 9,000 steps a side, and on the count of reads. The
+table's rows are one run on one start of each lane, and single runs and starts differ by 10% or more among
+themselves, so the table shows where the lane stands rather than the size of the gain. One case shows no gain
+outside the spread: a short, very predictable code prompt at temperature 0 gave 37 to 44 tokens a second before
+round three and 38 to 48 after (three and five single runs). In the runs where I counted, six steps in ten kept
+all five drafts, so longer drafts would probably have been kept too. A draft count that follows how well the
+drafts are doing could cover both cases; this engine has no such switch, so it would have to be built.
+
 ## What's next
 
-- **A placement that follows the work.** The two fast cards hold 18% of the experts and serve about half of the
-  expert reads, and which experts are busy depends on the kind of work: in my routing counts a placement fitted
-  on other kinds of text serves about seven points fewer of a coding session's reads. Next is a larger routing
-  trace of replayed real coding sessions and a refit, and after that moving experts while the lane runs, as my
-  DeepSeek setup already does, described in [the five-machine engine](/writing/hot-experts-on-the-fast-cards).
-  Neither is meant to change what the model writes, and each would be checked for that first.
-- **Splitting experts across the Sparks.** A step waits for the Spark with the most experts to read. Splitting
-  every expert across the four would end that wait, but Ergo normalizes each expert's output on its own, so the
-  split my DeepSeek setup uses does not carry over. A design that keeps the arithmetic exact is on paper: it
-  would take about 11% off a one-request step and cost about 7% on reading prompts, none of it measured. Its
-  first step is a test that it really is exact.
+- **Moving experts while the lane runs.** The placement of round three is fitted on 48 of my recent coding
+  sessions, and which experts are busy depends on the work. My DeepSeek setup trades experts between the cards
+  and the Sparks while it serves, described in [the five-machine engine](/writing/hot-experts-on-the-fast-cards);
+  bringing that to Ergo's engine is next. Counted on the trace, it is worth less than the refit was: for
+  requests of 60 steps or more, cards re-picked once from the first half of a request serve 49% of its second
+  half's reads instead of 45% (a step about 4% shorter), and the ceiling, re-picked from the second half
+  itself, is 57.5% (a step 13% shorter). A policy that re-picked every 64 steps gained nothing on this trace,
+  because the refit was fitted on these same sessions and each replayed request is only about 150 steps long.
+  So I expect it to matter for long sessions on one task and for work the fit has not seen, and to keep the
+  placement from ageing. The first piece is built: an expert repacked on its own now gets exactly the bytes it
+  has inside its full layer (the layer's two scale factors are handed to it), checked on 24 real experts of
+  one layer; a swap needs that.
+- **Splitting experts across the Sparks.** A step waits for the Spark with the most experts to read. Counted
+  on the trace, an even spread of each layer's reads over the four Sparks would take 21% off a one-request step
+  before the Sparks' exchange of partial results is added, which I have not timed properly yet; reading a new
+  prompt would get slower, by today's numbers about 14%. Splitting every expert across the four gives that even
+  spread, but Ergo normalizes each expert's output on its own, so the split my DeepSeek setup uses does not
+  carry over. A design that adds no rounding step the model does not have came out, on 8 real experts of one
+  layer, within a bar I set after seeing the first runs (identical bits turned out to be impossible, because
+  the kernel is not repeatable bit for bit between differently shaped calls): its finished rows differ from
+  the whole expert's in 0.16 to 0.49% of the 16-bit values, against 0.04 to 0.27% between two differently
+  shaped calls of the whole expert (a naive split changes 44% of the values of its second matrix product).
+  What that does to predictions is the next test. Not decided.
 - **Reading long prompts faster.** The Sparks read an expert's weights once for every 64 rows. Larger blocks, or
   letting the trunk take over the quiet experts only while a prompt is being read, both look worth measuring.
 - **A longer window.** The model takes up to 1,048,576 tokens. Every GiB a trunk card gets back is 33,000 more
