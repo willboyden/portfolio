@@ -1,5 +1,5 @@
 ---
-# Every measurement below was made in my lab from 2026-12-06 to 2026-12-09 (source: my private lab notes); the
+# Every measurement below was made in my lab from 2026-12-06 to 2026-12-10 (source: my private lab notes); the
 # model's sizes and parameter counts are from its Hugging Face pages.
 # Host names, addresses, ports and file paths are left out on purpose.
 title: "Amazon Ergo in 4 bits, made from the original"
@@ -9,19 +9,21 @@ summary: >-
   4-bit MXFP4 build. I made my own 4-bit build straight from the BF16 original, with NVFP4 experts and GPTQ rounding
   calibrated on the original's own activations, then measured the whole model against the original, a model no
   machine here can serve, by running it one layer at a time. Version 3 has 30% less KL divergence from the original
-  than the official build on code and documentation, and 29 to 38% less on 302 chat-formatted benchmark answers
-  picked for the check.
+  than the official build on 120 random pages of encyclopedia, Q&A and reference text, 30% less on code and
+  documentation, and 29 to 38% less on 302 chat-formatted benchmark answers picked for the check.
   On five benchmarks, scored by the final answer and compared question by question, it shows no significant
   difference from the official build, and it is on Hugging Face.
 tags: [quantization, nvfp4, gptq, vllm, moe, amazon-ergo, local-inference, evaluation]
 date: 2026-12-08
-keyMetric: "KL divergence from the BF16 original on 312 held-out texts = 0.212→0.144"
+keyMetric: "KL divergence from the BF16 original on 120 random held-out pages = 0.0195→0.0137"
 series: AI engineering notes
 relatedPosts: [hot-experts-on-the-fast-cards, one-model-across-five-machines, qwen4-faster-build-three-gpus]
 ---
 
-*Updated 2026-12-09: version 3 is finished and measured, and this post now describes it. Version 2's benchmark
-results stay below, because they are why version 3 was made the way it was.*
+*Updated 2026-12-10: the comparison with the original now also covers 120 random pages from sources outside the
+calibration text ("The same check on random pages" below). Updated 2026-12-09: version 3 is finished and
+measured, and this post now describes it. Version 2's benchmark results stay below, because they are why version 3
+was made the way it was.*
 
 [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo-bf16) came out with three sets of weights: the original in BF16
 (2.22 TB) and two quantized builds from Amazon, [MXFP8](https://huggingface.co/Amazon-FMR/Ergo-mxfp8) (1.17 TB) and
@@ -33,9 +35,10 @@ The MXFP4 build is the smallest of the three, and it is the one I ran first, on 
 [five-machine engine](/writing/hot-experts-on-the-fast-cards). Then I asked a simple question: could a 4-bit build
 made straight from the BF16 original be a closer copy of the model than the official one?
 
-It can. Version 3 of my build has 30% less KL divergence from the original than the official build on code and
-documentation, and 29 to 38% less on the 302 chat-formatted benchmark answers I picked for the check, measured over
-the whole model on texts that were not in its calibration text. On five benchmarks, scored by the final answer and compared question by
+It can. Version 3 of my build has 30% less KL divergence from the original than the official build on 120 random
+pages of encyclopedia, Q&A and reference text, 30% less on code and documentation, and 29 to 38% less on the 302
+chat-formatted benchmark answers I picked for the check, measured over the whole model on texts that were not in
+its calibration text. On five benchmarks, scored by the final answer and compared question by
 question, it shows no significant difference from the official build, on any one of them or pooled, so it is now
 on [Hugging Face](https://huggingface.co/willyb23/Ergo-NVFP4). Getting there took one more round than I planned: version 2
 was already as close to the original on code, but it scored significantly lower on MMLU-Pro, and a build that does
@@ -130,6 +133,34 @@ On the chat texts most of the divergence sits in the question part of each text,
 answers deserve a look of their own. On the answer tokens alone, the mean distance of the next token's
 log-probability from the original's is 0.040 against Amazon's 0.052 on GSM8K, and 0.093 against 0.117 on the
 multiple-choice answers.
+
+### The same check on random pages
+
+Those 312 texts leave a fair question open. Every one of them is the kind of text the build was calibrated on, so
+the lead could come from the calibration text more than from the build. So I ran the check again on random pages
+from sources that are not in the calibration text: 120 pages drawn with the random-page function of an offline
+library, from English Wikipedia, five Q&A sites, the Rust, Go, JavaScript and PostgreSQL references and the Arch
+Linux wiki. The rule was written down before any page was scored: draw until each source has its number of pages
+with at least 2,500 characters of text, take up to the first 1,000 tokens of each, filter nothing else.
+Documentation and Q&A sites near the calibration text (Python, C++, PyTorch and the like) were left out on purpose.
+Two kinds of text are still on both sides: the calibration's DROP passages are Wikipedia paragraphs, and its prose
+includes one programming-language reference, Python's.
+
+| KL divergence from the original / same top token | Version 3 | Amazon MXFP4 | Version 3 closer (lower KL) on |
+|:--|--:|--:|--:|
+| Wikipedia articles (40 pages, 39,108 positions) | **0.0140 / 95.9%** | 0.0205 / 95.2% | 38 of 40 |
+| Q&A pages from five Stack Exchange sites (40 pages, 38,331 positions) | **0.0106 / 95.1%** | 0.0129 / 94.7% | 35 of 40 |
+| Reference documentation (25 pages, 24,516 positions) | **0.0084 / 98.8%** | 0.0158 / 98.2% | 25 of 25 |
+| Arch Linux wiki (15 pages, 14,894 positions) | **0.0295 / 94.4%** | 0.0398 / 93.4% | 13 of 15 |
+| All 120 pages (116,849 positions) | **0.0137 / 96.1%** | 0.0195 / 95.4% | 111 of 120 |
+
+The lead is the same size as on the code excerpts: 30% less divergence from the original over all 120 pages (a
+ratio of 0.70, with a 95% interval of 0.65 to 0.76 from resampling pages), and version 3 is the closer build on 111
+of the 120 pages. The margin differs by kind: 18% less on the Q&A pages, 26% on the Arch Linux wiki, 31% on
+Wikipedia and 47% on the reference documentation. Its divergence is lower in each of the eleven sources; in two of
+them, a statistics Q&A site with ten pages and Super User with five, the lead is under 10% and too small to tell
+from no difference on so few pages. The pages' own cross-entropy points the same way: 0.987 nats per token for the
+original, 0.993 for version 3 and 0.997 for Amazon's build.
 
 ## The step that counted
 
@@ -256,7 +287,7 @@ vLLM patch. Next:
   window. First without any loss of precision; storing rarely used experts in fewer bits comes after, and only if
   the whole-model check and the benchmarks say it costs little.
 - **The original as a yardstick.** The whole-model check takes a little over an hour on one card, so every future
-  build gets it before it ships, with chat-formatted text alongside code and prose.
+  build gets it before it ships, with random held-out pages alongside chat-formatted text and code.
 
 This is an unofficial community build, not affiliated with or endorsed by Amazon. Ergo is released under the
 [Amazon Ergo Open-Weights License](https://huggingface.co/Amazon-FMR/Ergo-bf16/blob/main/LICENSE.md) and its
