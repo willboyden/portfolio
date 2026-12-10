@@ -1,5 +1,5 @@
 {
-  "contentHash": "51557e411297f508",
+  "contentHash": "4c202180191d37fd",
   "projects": [
     {
       "slug": "biotechnick",
@@ -910,7 +910,7 @@
         "performance"
       ],
       "date": "2026-12-09",
-      "readingMinutes": 12,
+      "readingMinutes": 19,
       "series": "AI engineering notes",
       "keyMetric": {
         "value": "40,960→262,144",
@@ -921,8 +921,8 @@
         "hot-experts-on-the-fast-cards",
         "one-model-across-five-machines"
       ],
-      "bodyHash": "9322e9bcf7d0",
-      "excerpt": "The post before this one is about making a 4-bit build of Amazon Ergo and measuring it; the build is on Hugging Face. This one is about …"
+      "bodyHash": "64ffcd6118d7",
+      "excerpt": "Updated 2026-12-10: a section on the rest of that night's work is added near the end (\"Round two, the same night\"): a cache that spills …"
     },
     {
       "slug": "ergo-nvfp4-closer-to-the-original",

@@ -1,7 +1,9 @@
 ---
 # Every measurement below was made in my lab on 2026-12-09, except the GSM8K run without the draft model (the
-# evening of 2026-12-08). Source: my private lab notes; the model's sizes are from its Hugging Face pages. Most
-# speeds are single measurements, and the text says where.
+# evening of 2026-12-08) and the section "Round two, the same night" (the evening of 2026-12-09 to the morning
+# of 2026-12-10).
+# Source: my private lab notes; the model's sizes are from its Hugging Face pages. Most speeds are single
+# measurements, and the text says where.
 # Host names, addresses, ports and file paths are left out on purpose.
 title: "Ergo at 262,144 tokens: a draft model, and experts that live in system RAM"
 slug: ergo-262k-context-experts-in-ram
@@ -18,6 +20,9 @@ keyMetric: "Context window of the served 1.1T model, in tokens = 40,960→262,14
 series: AI engineering notes
 relatedPosts: [ergo-nvfp4-closer-to-the-original, hot-experts-on-the-fast-cards, one-model-across-five-machines]
 ---
+
+*Updated 2026-12-10: a section on the rest of that night's work is added near the end ("Round two, the same
+night"): a cache that spills into system RAM, drafts verified as a block, and what did not work.*
 
 [The post before this one](/writing/ergo-nvfp4-closer-to-the-original) is about making a 4-bit build of
 [Amazon Ergo](https://huggingface.co/Amazon-FMR/Ergo-bf16) and measuring it; the build is on
@@ -195,14 +200,99 @@ What it does not do well yet, plainly:
 - **The code that serves it is not published.** It is my own layer on top of vLLM, and it is not ready for anyone
   else's machines.
 
+## Round two, the same night
+
+*Added 2026-12-10.* The list above ends with what the lane did not do well. The rest of that evening and the night
+went into two of those points, the cache and reading a new prompt, and into speed with several agents. Four
+changes held up; I tried each on a start of its own first and then put them together on one lane.
+
+**A cache that spills into system RAM.** The cards' cache still holds one full window and a little more. What
+changed is what happens to a context that gets pushed out: the engine can keep those cache blocks in host memory
+and copy them back when the same prefix returns. I gave it 48 GiB of system RAM, enough for about 770,000 tokens.
+Three new 100,000-token contexts in a row each took about 100 seconds to their first token; the first two, asked
+again after the third had pushed them out of the cards' cache, had their first token after 3.2 and 2.0 seconds.
+Without the store, the same test took 109 seconds each on the lane before. For agents that take turns on a cache
+too small for all their contexts this should matter more than the speed numbers below. I tested one context
+coming back, not a crowd of agents: my eight-agent loops used at most 56% of the cards' cache. I could not show
+any cost to writing speed, but a few percent would hide in single runs.
+
+**Drafts sampled and verified as a block.** The draft model proposes eight tokens a step. By default the engine
+takes its most likely guesses and checks them one by one. The engine's own preset for this model samples the
+drafts and accepts or rejects them as a block, which keeps the model's output distribution and keeps more of the
+proposed tokens: 4.7 to 4.8 tokens a step instead of 3.7 to 4.1 in my coding-agent test loops, which run at
+temperature 1.0. At temperature 0 the two methods give the same tokens by design, so nothing is gained there.
+Nearly all of the agent gain in the table below comes from this change.
+
+**The way the Sparks are called.** The trunk used to send a prompt chunk's rows to the four Sparks in two waves, a
+setting I had tuned on another model. On Ergo one plain call to all four is faster: a new 100,000-token prompt
+reaches its first token in about 100 seconds instead of 108 to 111.
+
+**Another attention kernel for the long-range layers.** Sixteen of Ergo's 64 layers attend over the whole
+context. With a different kernel for just those layers, writing no longer slows down between 29,000 and 100,000
+tokens of context: 29.1 tokens a second at 100,000 with all four changes together, 27.3 before. The gain itself is
+inside the noise of single runs (at 29,000 tokens it was 28.5 against 31.9 before, and at 1,800 it was 32.3
+against 34.0: single runs, so I read no loss into them either); what I trust is that the slope is gone, on two
+starts.
+
+| | before | after round two |
+| --- | --- | --- |
+| eight coding-agent test loops at once, in total | 45 tokens a second | 58.5 |
+| one coding-agent test loop, while it writes | 30 to 31 tokens a second | 35.4 |
+| a new 100,000-token prompt, to its first token | 108 to 111 seconds | about 100 |
+| a 100,000-token context that left the cards' cache, asked again | 109 seconds | 2 to 3 |
+| GSM8K, two runs | 94.7% and 95.8% | 94.9% and 95.5% |
+| free memory on the fuller trunk card | 3.8 GiB | 2.9 GiB |
+| system RAM in use for the model | 43 GiB of experts | 43 GiB of experts and 48 GiB of cache |
+
+Questions about one line of a 100,000-, 180,000- and 259,000-token prompt were answered correctly again. One
+question says little, so I also asked 198 questions about 197 different lines of a single 259,000-token list.
+Three answers were the code of another record, each time one with a similar number. That is 1.5% (3 of 198; with
+so few errors the true rate could be anywhere from about 0.5% to 4%), and it is a property of this 4-bit build on
+this lane: I have not run the check on the original model. It is worth knowing before trusting any single lookup
+in a full window. The agent numbers are one run each; the two GSM8K runs sit inside the spread the lane showed
+that evening.
+
+Three things did not pay off or could not run, a line each:
+
+- **Fewer drafts per step.** I expected two or three drafts to beat eight when several agents share a step. An
+  A/B test inside one start, switching the draft count every 64 steps, says eight stays from two requests on.
+  With exactly one request, five drafts looked 7 to 10% better, but the interval runs from about 1% to 29%, so
+  that case is not settled; a longer test of it is next. My estimate had the fixed cost of a step three times too
+  small.
+- **Verifying only the promising drafts.** Not tried. The engine has a mode for it, but from its code it needs a
+  kind of decode graph that the attention kernel these cards use (FlashAttention 2) does not provide; I did not
+  test the other kernel.
+- **A faster sum between the two trunk cards.** The trunk's two cards add their halves of every layer over PCIe.
+  A newer backend for that sum made a one-request step 17.5% slower (158 milliseconds against 133 to 135, the same
+  against two reference starts) and changed nothing with five to eight requests. The lane keeps the old one.
+
+The measuring also explained where a one-request step goes. From the lane's own routing trace, a step of nine
+rows (the new token and its eight drafts) reads about 40 distinct experts per layer, 24 of them on the Sparks, and
+each layer waits for the Spark with the most to read. Step time fits 43.5 milliseconds plus 0.175 milliseconds
+for every expert the slowest Spark reads, and 0.175 milliseconds is about what one Spark measured for reading one
+expert's 36 MiB. So by that fit about two thirds of a one-request step is the Sparks reading weights (a separate
+timing of one Spark gives about 60%). The one fixed split I tried, fitted on half of the trace, cut the slowest
+Spark's reads by only about 2% on the other half, so I do not expect a fixed split to help.
+
 ## What's next
 
+- **A placement that follows the work.** The two fast cards hold 18% of the experts and serve about half of the
+  expert reads, and which experts are busy depends on the kind of work: in my routing counts a placement fitted
+  on other kinds of text serves about seven points fewer of a coding session's reads. Next is a larger routing
+  trace of replayed real coding sessions and a refit, and after that moving experts while the lane runs, as my
+  DeepSeek setup already does, described in [the five-machine engine](/writing/hot-experts-on-the-fast-cards).
+  Neither is meant to change what the model writes, and each would be checked for that first.
+- **Splitting experts across the Sparks.** A step waits for the Spark with the most experts to read. Splitting
+  every expert across the four would end that wait, but Ergo normalizes each expert's output on its own, so the
+  split my DeepSeek setup uses does not carry over. A design that keeps the arithmetic exact is on paper: it
+  would take about 11% off a one-request step and cost about 7% on reading prompts, none of it measured. Its
+  first step is a test that it really is exact.
 - **Reading long prompts faster.** The Sparks read an expert's weights once for every 64 rows. Larger blocks, or
   letting the trunk take over the quiet experts only while a prompt is being read, both look worth measuring.
-- **Room for more agents.** Every GiB a trunk card gets back is 33,000 more tokens of cache, and system RAM is how
-  it gets them back. The price is known now: 0.7 ms for each use of an expert that lives there.
-- **A coding benchmark.** Everything above is speed and one arithmetic benchmark. The work this lane is for is
-  agentic coding, and it should be measured on that.
+- **A longer window.** The model takes up to 1,048,576 tokens. Every GiB a trunk card gets back is 33,000 more
+  tokens of cache, and system RAM is how it gets them back: experts moved there cost 0.7 ms for each use.
+- **A coding benchmark.** Everything above is speed, lookups and one arithmetic benchmark. The work this lane is
+  for is agentic coding, and it should be measured on that before anything that can change answers is adopted.
 
 This build is unofficial and not affiliated with or endorsed by Amazon. Ergo is released under the
 [Amazon Ergo Open-Weights License](https://huggingface.co/Amazon-FMR/Ergo-bf16/blob/main/LICENSE.md) and its
