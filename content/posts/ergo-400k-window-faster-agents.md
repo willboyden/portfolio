@@ -112,18 +112,17 @@ module, fixes it and runs its tests, thinking on:
 | 8 | 12 | 60 |
 
 "In total" counts the whole run, including the pauses while each agent's new turn is read (the runs had 6, 4, 4 and
-3 rounds per agent). With eight agents the cache was at most 39% full, so it has room for longer contexts. The
-engine runs eight requests at once, so a ninth agent would wait for a slot; more agents at once is the next thing to
-test.
+3 rounds per agent). With eight agents the cache was at most 39% full, so it has room for longer contexts. In my own
+work about six agents at once is the sweet spot, so that is the load I tune for next.
 
 ## What's next
 
-- **Several agents at once, faster.** The workstation has about 50 GB of system RAM to spare. On recordings of my
+- **Six agents at once, faster.** The workstation has about 50 GB of system RAM to spare. On recordings of my
   sessions the most promising use I have counted is a second copy of the Sparks' busiest experts, so the fast cards
   can take work from whichever Spark is slowest in a step: about 5 to 10% for one request by my counts, before the
-  cost of choosing between the two copies inside each step, with several agents still to be counted. Room for more
-  requests at once and for more contexts is the other candidate. Each is measured on real agent sessions before it
-  is kept.
+  cost of choosing between the two copies inside each step, with several agents still to be counted. More room for
+  contexts is the other candidate. Each is measured on real agent sessions, four and six at once, before it is
+  kept.
 - **An agentic coding benchmark.** WorkBuddy-Bench's 80 coding tasks are running now: each is a real repository and
   a task an agent solves with tools, scored by the task's own tests, in a sandbox with no internet access. The
   results will be a post of their own.
