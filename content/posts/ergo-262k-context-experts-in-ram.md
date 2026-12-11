@@ -22,6 +22,9 @@ series: AI engineering notes
 relatedPosts: [ergo-nvfp4-closer-to-the-original, hot-experts-on-the-fast-cards, one-model-across-five-machines]
 ---
 
+*Since the evening of 2026-12-10 the build serves a 400,000-token window, at about the speeds of the round-three
+table below: [the next post](/writing/ergo-400k-window-faster-agents).*
+
 *Updated 2026-12-10: two sections are added near the end. "Round two, the same night": a cache that spills into
 system RAM, drafts verified as a block, and what did not work. "Round three, the next day": a placement fitted to
 replayed real coding sessions and a draft count that follows the load, together about 20% more speed for one

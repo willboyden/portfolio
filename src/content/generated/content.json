@@ -1,5 +1,5 @@
 {
-  "contentHash": "3f8832939c430b92",
+  "contentHash": "e243da548470da2f",
   "projects": [
     {
       "slug": "biotechnick",
@@ -894,6 +894,37 @@
   ],
   "posts": [
     {
+      "slug": "ergo-400k-window-faster-agents",
+      "title": "Ergo at 400,000 tokens, and faster for coding agents",
+      "summary": "One evening my 4-bit build of Amazon Ergo served a 262,144-token window. A day of tuning later, the same build on the same machines serves 400,000 tokens with the cache kept at full 16-bit precision, one coding agent writes 25 to 30% faster, writing with 100,000 tokens of context is 25% faster, and a 100,000-token context asked for again after two others answers in 2 to 3 seconds instead of 109. The weights did not change, a question about one line of a 399,000-token prompt was answered correctly, and GSM8K stayed inside the range of this build's earlier runs.",
+      "tags": [
+        "vllm",
+        "moe",
+        "amazon-ergo",
+        "speculative-decoding",
+        "long-context",
+        "dgx-spark",
+        "gb10",
+        "rtx-pro-6000",
+        "local-inference",
+        "performance"
+      ],
+      "date": "2026-12-10",
+      "readingMinutes": 7,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "262K→400K",
+        "label": "Context window of the served 1.1T model, in tokens"
+      },
+      "relatedPosts": [
+        "ergo-262k-context-experts-in-ram",
+        "ergo-nvfp4-closer-to-the-original",
+        "hot-experts-on-the-fast-cards"
+      ],
+      "bodyHash": "33888e4e448b",
+      "excerpt": "The post before this one ended on the evening of 2026-12-09 with my 4-bit build of Amazon Ergo serving a 262,144-token window on two RTX …"
+    },
+    {
       "slug": "ergo-262k-context-experts-in-ram",
       "title": "Ergo at 262,144 tokens: a draft model, and experts that live in system RAM",
       "summary": "My 4-bit build of Amazon Ergo, a 1.1-trillion-parameter mixture-of-experts model, started the day with a 40,960-token context window at 23 tokens a second. It ended it with the full 262,144 tokens and Amazon's draft model at about 38 tokens a second (about 40 after two more rounds of tuning, described at the end), on two RTX PRO 6000 cards and four DGX Sparks, without the RTX 5090 it had borrowed. The memory came from measuring instead of estimating, from repacking weights one expert at a time, and from keeping the model's least-used experts in the workstation's system RAM, where the cards read them over PCIe with the same results in my tests.",
@@ -910,7 +941,7 @@
         "performance"
       ],
       "date": "2026-12-09",
-      "readingMinutes": 23,
+      "readingMinutes": 24,
       "series": "AI engineering notes",
       "keyMetric": {
         "value": "40,960→262,144",
@@ -921,8 +952,8 @@
         "hot-experts-on-the-fast-cards",
         "one-model-across-five-machines"
       ],
-      "bodyHash": "e015465673c6",
-      "excerpt": "Updated 2026-12-10: two sections are added near the end. \"Round two, the same night\": a cache that spills into system RAM, drafts verified …"
+      "bodyHash": "aaef0902e64b",
+      "excerpt": "Since the evening of 2026-12-10 the build serves a 400,000-token window, at about the speeds of the round-three table below: the next post …"
     },
     {
       "slug": "ergo-nvfp4-closer-to-the-original",
@@ -939,7 +970,7 @@
         "evaluation"
       ],
       "date": "2026-12-08",
-      "readingMinutes": 17,
+      "readingMinutes": 18,
       "series": "AI engineering notes",
       "keyMetric": {
         "value": "0.0195→0.0137",
@@ -950,8 +981,8 @@
         "one-model-across-five-machines",
         "qwen4-faster-build-three-gpus"
       ],
-      "bodyHash": "10219b13473a",
-      "excerpt": "Updated 2026-12-10: the comparison with the original now also covers 120 random pages from sources outside the calibration text (\"The same …"
+      "bodyHash": "555f0ea895ef",
+      "excerpt": "How it runs now: a 400,000-token window at about 40 tokens a second for one request on a short prompt, on the machines described in the …"
     },
     {
       "slug": "a-light-show-that-cannot-hear-the-music",

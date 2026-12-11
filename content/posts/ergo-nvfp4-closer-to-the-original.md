@@ -20,6 +20,9 @@ series: AI engineering notes
 relatedPosts: [hot-experts-on-the-fast-cards, one-model-across-five-machines, qwen4-faster-build-three-gpus]
 ---
 
+*How it runs now: a 400,000-token window at about 40 tokens a second for one request on a short prompt, on the
+machines described in [the post on the 400,000-token window](/writing/ergo-400k-window-faster-agents).*
+
 *Updated 2026-12-10: the comparison with the original now also covers 120 random pages from sources outside the
 calibration text ("The same check on random pages" below). Updated 2026-12-09: version 3 is finished and
 measured, and this post now describes it. Version 2's benchmark results stay below, because they are why version 3
