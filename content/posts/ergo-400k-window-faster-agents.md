@@ -1,6 +1,7 @@
 ---
 # Every measurement below was made in my lab on 2026-12-10, except the "evening before" column of the first table
-# (2026-12-09, the state the post "Ergo at 262,144 tokens" first described).
+# (2026-12-09, the state the post "Ergo at 262,144 tokens" first described) and the section "Six agents at once"
+# (2026-12-11).
 # Source: my private lab notes. Most speeds are single measurements, and the text says where.
 # Host names, addresses, ports and file paths are left out on purpose.
 title: "Ergo at 400,000 tokens, and faster for coding agents"
@@ -115,17 +116,54 @@ module, fixes it and runs its tests, thinking on:
 3 rounds per agent). With eight agents the cache was at most 39% full, so it has room for longer contexts. In my own
 work about six agents at once is the sweet spot, so that is the load I tune for next.
 
+## Six agents at once (2026-12-11)
+
+Six coding agents at once finish about 1.7 times as many tasks an hour as two at once, each writing about half as
+fast. I measured that the next day with real sessions: OpenCode, thinking on, each agent solving a task in a real
+repository with tools, six at once against the same tasks two at once. The six-agent run also carried the draft
+test described below, so half of its steps still used the old draft setting.
+
+Speeds with the new draft setting, by how many requests the lane was writing in a step (OpenCode adds a few small
+requests of its own):
+
+| requests at once | tokens a second each, while writing |
+| --- | --- |
+| 1 | about 34 |
+| 2 | about 23 |
+| 3 to 4 | about 17 |
+| 5 to 8 | about 13 |
+
+- A task took about 1.7 times as long with six agents as with two. With three times as many agents working, the
+  lane finishes about 1.7 times as many tasks an hour.
+- The cards' cache was at most 81% full, and no running request was ever paused for lack of room. Contexts that
+  left the cards came back from the store in system RAM: about 510,000 prompt tokens were brought back from there
+  instead of being read again.
+- With six agents, about 95% of a step is the time the slowest Spark takes to read its experts, by the same kind of
+  count as in the section above, refitted on this run. With one request it is about two thirds.
+
+One setting changed. The draft model guessed eight tokens ahead whenever two or more requests were running. That
+setting came from my scripted agent loop, whose text is easier to guess than real coding sessions. To compare the
+two settings fairly, the engine switched between them every 64 steps while the six sessions ran (an A/B inside one
+start). Five guesses were 4 to 6% faster than eight whenever three or more requests were running, and in each case
+the 95% confidence interval stayed above zero. The lane now guesses five tokens at every load. The big model still
+checks every guess. With the new setting GSM8K scored 94.8% and 94.9%: the low end of the range of the earlier
+runs, with no difference in paired tests.
+
+Very predictable text goes the other way. GSM8K's maths, eight problems at once, ran about 6% slower than the day
+before. That compares two starts, not an A/B, but the second run after each of three earlier starts agreed within
+1%. The big model keeps about 80% of the guesses on that text, against about 60% in my scripted agent loops and
+about 53% in the real sessions, so guessing further ahead pays there.
+
+The step model also priced the other options for this load. A second copy of the Sparks' busiest experts in the
+workstation's RAM would take about 2% off a step of five requests with 18 or 35 GiB of copies, and about 6% with
+53 GiB (which also lets a card take more of the slowest Spark's reads). These are estimates: the model's fit is off
+by up to about 6% at some loads. Giving up 80,000 tokens of the window would make room for about 70 more experts on
+each card, which by my estimate is worth less than the smallest of those copies.
+
 ## What's next
 
-- **Six agents at once, faster.** The workstation has about 50 GB of system RAM to spare. On recordings of my
-  sessions the most promising use I have counted is a second copy of the Sparks' busiest experts, so the fast cards
-  can take work from whichever Spark is slowest in a step: about 5 to 10% for one request by my counts, before the
-  cost of choosing between the two copies inside each step, with several agents still to be counted. More room for
-  contexts is the other candidate. Each is measured on real agent sessions, four and six at once, before it is
-  kept.
-- **An agentic coding benchmark.** WorkBuddy-Bench's 80 coding tasks are running now: each is a real repository and
-  a task an agent solves with tools, scored by the task's own tests, in a sandbox with no internet access. The
-  results will be a post of their own.
+- **An agentic coding benchmark.** WorkBuddy-Bench is on hold part-way: I stopped it to tune for six agents first.
+  Once it is complete, its results will get a post of their own.
 
 This build is unofficial and not affiliated with or endorsed by Amazon. Ergo is released under the
 [Amazon Ergo Open-Weights License](https://huggingface.co/Amazon-FMR/Ergo-bf16/blob/main/LICENSE.md) and its
