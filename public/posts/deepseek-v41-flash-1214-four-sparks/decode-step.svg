@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="440" viewBox="0 0 620 440" font-family="Helvetica,Arial,sans-serif" font-size="13" role="img" aria-labelledby="t d"><title id="t">Milliseconds per decode step for one request, by setting, on four DGX Sparks</title><desc id="d">Horizontal bar chart. October settings (the recipe's base profile): 56.6 ms per step, 77.5 tokens per second; + the recipe's production profile without its RDMA parts: 47.1 ms per step, 100.2 tokens per second; + one-shot RDMA collectives, polling thread on efficient cores: 39.6 ms per step, 113.8 tokens per second; + 256 prefix tails, prefill chunk 8,192 (trial; chunk not kept): 39.4 ms per step, 115.5 tokens per second; Final: RDMA step + 384 prefix tails, prefill chunk 4,096: 39.6 ms per step, 115.5 tokens per second. Grey: a trial whose prefill chunk was not kept.</desc>
+<rect width="620" height="440" fill="white"/>
+<text x="16.0" y="28.0" font-size="17" fill="#0b0b0b" text-anchor="start" font-weight="bold">Milliseconds per decode step, one request</text>
+<text x="16.0" y="49.0" font-size="14" fill="#52514e" text-anchor="start">Four DGX Sparks, temperature 0, two trials per setting. Lower is better.</text>
+<line x1="16.0" y1="66" x2="16.0" y2="354" stroke="#e6e5e1"/>
+<text x="16.0" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">0 ms</text>
+<line x1="89.3" y1="66" x2="89.3" y2="354" stroke="#e6e5e1"/>
+<text x="89.3" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">10 ms</text>
+<line x1="162.7" y1="66" x2="162.7" y2="354" stroke="#e6e5e1"/>
+<text x="162.7" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">20 ms</text>
+<line x1="236.0" y1="66" x2="236.0" y2="354" stroke="#e6e5e1"/>
+<text x="236.0" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">30 ms</text>
+<line x1="309.3" y1="66" x2="309.3" y2="354" stroke="#e6e5e1"/>
+<text x="309.3" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">40 ms</text>
+<line x1="382.7" y1="66" x2="382.7" y2="354" stroke="#e6e5e1"/>
+<text x="382.7" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">50 ms</text>
+<line x1="456.0" y1="66" x2="456.0" y2="354" stroke="#e6e5e1"/>
+<text x="456.0" y="372.0" font-size="13" fill="#52514e" text-anchor="middle">60 ms</text>
+<line x1="16.0" y1="66" x2="16.0" y2="354" stroke="#8a8984"/>
+<text x="236.0" y="394.0" font-size="14" fill="#52514e" text-anchor="middle">milliseconds per decode step</text>
+<text x="20.0" y="86.0" font-size="14" fill="#0b0b0b" text-anchor="start">October settings (the recipe's base profile)</text>
+<path d="M16.0,94.0 H427.1 Q431.1,94.0 431.1,98.0 V110.0 Q431.1,114.0 427.1,114.0 H16.0 Z" fill="#2a78d6"/>
+<text x="439.1" y="109.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">56.6 ms</tspan><tspan fill="#52514e">  77.5 tok/s</tspan></text>
+<text x="20.0" y="142.0" font-size="14" fill="#0b0b0b" text-anchor="start">+ the recipe's production profile without its RDMA parts</text>
+<path d="M16.0,150.0 H357.4 Q361.4,150.0 361.4,154.0 V166.0 Q361.4,170.0 357.4,170.0 H16.0 Z" fill="#eb6834"/>
+<text x="369.4" y="165.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">47.1 ms</tspan><tspan fill="#52514e">  100.2 tok/s</tspan></text>
+<text x="20.0" y="198.0" font-size="14" fill="#0b0b0b" text-anchor="start">+ one-shot RDMA collectives, polling thread on efficient cores</text>
+<path d="M16.0,206.0 H302.4 Q306.4,206.0 306.4,210.0 V222.0 Q306.4,226.0 302.4,226.0 H16.0 Z" fill="#eb6834"/>
+<text x="314.4" y="221.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">39.6 ms</tspan><tspan fill="#52514e">  113.8 tok/s</tspan></text>
+<text x="20.0" y="254.0" font-size="14" fill="#0b0b0b" text-anchor="start">+ 256 prefix tails, prefill chunk 8,192 (trial; chunk not kept)</text>
+<path d="M16.0,262.0 H300.9 Q304.9,262.0 304.9,266.0 V278.0 Q304.9,282.0 300.9,282.0 H16.0 Z" fill="#a3a29d"/>
+<text x="312.9" y="277.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">39.4 ms</tspan><tspan fill="#52514e">  115.5 tok/s</tspan></text>
+<text x="20.0" y="310.0" font-size="14" fill="#0b0b0b" text-anchor="start">Final: RDMA step + 384 prefix tails, prefill chunk 4,096</text>
+<path d="M16.0,318.0 H302.4 Q306.4,318.0 306.4,322.0 V334.0 Q306.4,338.0 302.4,338.0 H16.0 Z" fill="#eb6834"/>
+<text x="314.4" y="333.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">39.6 ms</tspan><tspan fill="#52514e">  115.5 tok/s</tspan></text>
+<text x="16.0" y="420.0" font-size="14" fill="#52514e" text-anchor="start">Each step keeps several drafted tokens, so tok/s is above 1,000 / ms.</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="352" viewBox="0 0 620 352" font-family="Helvetica,Arial,sans-serif" font-size="13" role="img" aria-labelledby="t d"><title id="t">Seconds per coding-agent task at 1, 4 and 8 agents at once, before and after</title><desc id="d">Horizontal bar chart, seconds per task, mean of two runs. 1 agent at once, October settings: mean 15.2 s (runs 16.3 and 14.1); 1 agent at once, final settings: mean 10.95 s (runs 11.9 and 10.0); 4 agents at once, October settings: mean 25.85 s (runs 26.5 and 25.2); 4 agents at once, final settings: mean 19.2 s (runs 20.1 and 18.3); 8 agents at once, October settings: mean 42.9 s (runs 43.2 and 42.6); 8 agents at once, final settings: mean 34.45 s (runs 35.9 and 33.0). Each agent works on its own synthetic repository of about 38K tokens, thinking on, temperature 1.</desc>
+<rect width="620" height="352" fill="white"/>
+<text x="16.0" y="28.0" font-size="17" fill="#0b0b0b" text-anchor="start" font-weight="bold">Seconds per coding-agent task, four DGX Sparks</text>
+<text x="16.0" y="49.0" font-size="14" fill="#52514e" text-anchor="start">Mean of two runs per setting; the two runs in brackets. Lower is better.</text>
+<line x1="96.0" y1="72" x2="96.0" y2="258" stroke="#e6e5e1"/>
+<text x="96.0" y="276.0" font-size="13" fill="#52514e" text-anchor="middle">0 s</text>
+<line x1="168.0" y1="72" x2="168.0" y2="258" stroke="#e6e5e1"/>
+<text x="168.0" y="276.0" font-size="13" fill="#52514e" text-anchor="middle">10 s</text>
+<line x1="240.0" y1="72" x2="240.0" y2="258" stroke="#e6e5e1"/>
+<text x="240.0" y="276.0" font-size="13" fill="#52514e" text-anchor="middle">20 s</text>
+<line x1="312.0" y1="72" x2="312.0" y2="258" stroke="#e6e5e1"/>
+<text x="312.0" y="276.0" font-size="13" fill="#52514e" text-anchor="middle">30 s</text>
+<line x1="384.0" y1="72" x2="384.0" y2="258" stroke="#e6e5e1"/>
+<text x="384.0" y="276.0" font-size="13" fill="#52514e" text-anchor="middle">40 s</text>
+<line x1="456.0" y1="72" x2="456.0" y2="258" stroke="#e6e5e1"/>
+<text x="456.0" y="276.0" font-size="13" fill="#52514e" text-anchor="middle">50 s</text>
+<line x1="96.0" y1="72" x2="96.0" y2="258" stroke="#8a8984"/>
+<text x="276.0" y="298.0" font-size="14" fill="#52514e" text-anchor="middle">seconds per task</text>
+<text x="84.0" y="106.0" font-size="14" fill="#0b0b0b" text-anchor="end">1 agent</text>
+<path d="M96.0,82.0 H201.4 Q205.4,82.0 205.4,86.0 V96.0 Q205.4,100.0 201.4,100.0 H96.0 Z" fill="#2a78d6"/>
+<text x="213.4" y="96.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">15.2 s</tspan><tspan fill="#52514e"> (16.3 / 14.1)</tspan></text>
+<path d="M96.0,104.0 H170.8 Q174.8,104.0 174.8,108.0 V118.0 Q174.8,122.0 170.8,122.0 H96.0 Z" fill="#eb6834"/>
+<text x="182.8" y="118.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">10.95 s</tspan><tspan fill="#52514e"> (11.9 / 10.0)</tspan></text>
+<text x="84.0" y="168.0" font-size="14" fill="#0b0b0b" text-anchor="end">4 agents</text>
+<path d="M96.0,144.0 H278.1 Q282.1,144.0 282.1,148.0 V158.0 Q282.1,162.0 278.1,162.0 H96.0 Z" fill="#2a78d6"/>
+<text x="290.1" y="158.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">25.85 s</tspan><tspan fill="#52514e"> (26.5 / 25.2)</tspan></text>
+<path d="M96.0,166.0 H230.2 Q234.2,166.0 234.2,170.0 V180.0 Q234.2,184.0 230.2,184.0 H96.0 Z" fill="#eb6834"/>
+<text x="242.2" y="180.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">19.2 s</tspan><tspan fill="#52514e"> (20.1 / 18.3)</tspan></text>
+<text x="84.0" y="230.0" font-size="14" fill="#0b0b0b" text-anchor="end">8 agents</text>
+<path d="M96.0,206.0 H400.9 Q404.9,206.0 404.9,210.0 V220.0 Q404.9,224.0 400.9,224.0 H96.0 Z" fill="#2a78d6"/>
+<text x="412.9" y="220.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">42.9 s</tspan><tspan fill="#52514e"> (43.2 / 42.6)</tspan></text>
+<path d="M96.0,228.0 H340.0 Q344.0,228.0 344.0,232.0 V242.0 Q344.0,246.0 340.0,246.0 H96.0 Z" fill="#eb6834"/>
+<text x="352.0" y="242.0" font-size="13" text-anchor="start"><tspan fill="#0b0b0b" font-weight="bold">34.45 s</tspan><tspan fill="#52514e"> (35.9 / 33.0)</tspan></text>
+<path d="M16.0,321.0 H29.0 Q32.0,321.0 32.0,324.0 V330.0 Q32.0,333.0 29.0,333.0 H16.0 Z" fill="#2a78d6"/>
+<text x="38.0" y="332.0" font-size="14" fill="#0b0b0b" text-anchor="start">before: October settings</text>
+<path d="M243.6,321.0 H256.6 Q259.6,321.0 259.6,324.0 V330.0 Q259.6,333.0 256.6,333.0 H243.6 Z" fill="#eb6834"/>
+<text x="265.6" y="332.0" font-size="14" fill="#0b0b0b" text-anchor="start">after: final settings</text>
+</svg>

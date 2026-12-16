@@ -1,5 +1,5 @@
 {
-  "contentHash": "3df24f4dabd02781",
+  "contentHash": "9daa58d9bfbb1d30",
   "projects": [
     {
       "slug": "biotechnick",
@@ -893,6 +893,34 @@
     }
   ],
   "posts": [
+    {
+      "slug": "deepseek-v41-flash-1214-four-sparks",
+      "title": "DeepSeek-V4.1-Flash-1214 on four DGX Sparks, tuned for coding agents",
+      "summary": "On four DGX Sparks, DeepSeek 1214 writes code at 115.5 tok/s for one request, up from 77.5. Two fixes mattered more to agents: idle long contexts stay cached far longer, tool arguments keep their whitespace.",
+      "tags": [
+        "deepseek",
+        "sglang",
+        "speculative-decoding",
+        "dgx-spark",
+        "gb10",
+        "local-inference",
+        "performance"
+      ],
+      "date": "2026-12-16",
+      "readingMinutes": 16,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "77.5 → 115.5",
+        "label": "DeepSeek-V4.1-Flash-1214, one request on four DGX Sparks, decode tok/s"
+      },
+      "relatedPosts": [
+        "dgx-spark-busy-polling-heat",
+        "one-model-across-five-machines",
+        "hot-experts-on-the-fast-cards"
+      ],
+      "bodyHash": "3cb013e23124",
+      "excerpt": "DeepSeek released V4.1-Flash-1214, and I am moving everything in my lab from 1017 to it. Most of the time it will run on four DGX Sparks …"
+    },
     {
       "slug": "ergo-400k-window-faster-agents",
       "title": "Ergo at 400,000 tokens, and faster for coding agents",
