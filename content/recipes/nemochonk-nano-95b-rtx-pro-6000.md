@@ -9,7 +9,7 @@ tags: [nemochonk, mistral, vllm, mxfp8, rtx-pro-6000, speculative-decoding, loca
 date: 2026-12-18
 hardware: 1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition at 400 W or Max-Q at 300 W; optionally both
 model: NemoChonk Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load
-engine: vLLM nightly 12454414 + open pull requests and five small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts
+engine: vLLM nightly 12454414 + open pull requests and a few small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts
 status: in-use
 results:
   - Workstation Edition, one coding request = 208–210 tok/s (stock settings 107–109)
@@ -40,7 +40,7 @@ Mistral's own weights.
 | Machines | One workstation with two RTX PRO 6000 Blackwell cards (96 GB each): a Workstation Edition capped at 400 W and a Max-Q at 300 W. One card is enough |
 | Network | One machine; the two cards talk over PCIe |
 | Host software | NVIDIA driver 595 and rootless Docker; everything else is inside the image |
-| Engine | vLLM nightly at commit `12454414`, plus vLLM pull requests 75326, 75384 and 75378, five small patches, and newer b12x kernels from a FlashInfer fork |
+| Engine | vLLM nightly at commit `12454414`, plus vLLM pull requests 75326, 75384 and 75378, a few small patches, and newer b12x kernels from a FlashInfer fork |
 | Layout | Tensor-parallel 1, or 2 across both cards |
 | Window | 262,144 tokens. KV pool on one card at memory utilization 0.90: 3.83M tokens; on two cards 8.69M |
 | Speculative decoding | The model's built-in MTP layer, 2 draft tokens per step |
@@ -76,7 +76,6 @@ How each of these was measured is in [How I measured](#how-i-measured).
 
 - One card of the RTX PRO 6000 Blackwell family. The weights take 58 GB, so a 96 GB card leaves room for the KV cache.
 - For two cards, GPU peer-to-peer over PCIe must really work. On my board that needs `iommu=pt` on the kernel command line.
-- The same patches also run on the DGX Spark's GB10, the other chip of this family.
 
 ## 2. The weights
 
@@ -92,7 +91,7 @@ made it read 1.7 TB for 59 GB of weights.
 ## 3. The image
 
 The Dockerfile and all patches are on Hugging Face:
-[`willyb23/NemoChonk-RTX-PRO-6000-DGX-Spark-vLLM`](https://huggingface.co/willyb23/NemoChonk-RTX-PRO-6000-DGX-Spark-vLLM). It starts from
+[`willyb23/NemoChonk-Nano-95B-RTX-PRO-6000-vLLM`](https://huggingface.co/willyb23/NemoChonk-Nano-95B-RTX-PRO-6000-vLLM). It starts from
 the official vLLM nightly, pinned by digest, and changes only Python files:
 
 | Change | What it does |
