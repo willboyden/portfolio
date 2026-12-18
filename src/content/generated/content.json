@@ -1,5 +1,5 @@
 {
-  "contentHash": "9f216b60b871956d",
+  "contentHash": "5a66355e4369a462",
   "projects": [
     {
       "slug": "biotechnick",
@@ -2428,6 +2428,54 @@
   ],
   "recipes": [
     {
+      "slug": "nemochonk-flash-422b-four-gb10",
+      "title": "NemoChonk Flash 422B on four DGX Sparks, 43 tok/s",
+      "summary": "One coding request runs at 43 tok/s instead of 26 on four DGX Sparks. Benchmark scores match Mistral's precision.",
+      "tags": [
+        "nemochonk",
+        "mistral",
+        "vllm",
+        "mxfp8",
+        "gb10",
+        "dgx-spark",
+        "rdma",
+        "local-inference"
+      ],
+      "date": "2026-12-18",
+      "hardware": "4 × DGX Spark (NVIDIA GB10, 128 GB unified memory each), one 200 GbE ConnectX-7 port per box through a switch",
+      "model": "NemoChonk Flash 422B-A24B Preview, Mistral's own weights (rev 418b84a), BF16 layers converted to MXFP8 at load",
+      "engine": "vLLM nightly 12454414 + open pull requests and small patches · tensor-parallel 4 · built-in MTP, 3 drafts",
+      "status": "in-use",
+      "results": [
+        {
+          "label": "One coding request",
+          "value": "43–44 tok/s (stock settings 26)"
+        },
+        {
+          "label": "One prose request",
+          "value": "39–42 tok/s (24)"
+        },
+        {
+          "label": "4 coding requests at once",
+          "value": "87–88 tok/s in total (72)"
+        },
+        {
+          "label": "16 coding requests at once",
+          "value": "179 tok/s in total"
+        },
+        {
+          "label": "GSM8K, all 1,319 problems",
+          "value": "97.42% (Mistral's precision 97.65%)"
+        },
+        {
+          "label": "MMLU-Pro, 600 questions",
+          "value": "87.67% (Mistral's precision 87.17%)"
+        }
+      ],
+      "readingMinutes": 8,
+      "bodyHash": "5994083cc3ff"
+    },
+    {
       "slug": "nemochonk-nano-95b-rtx-pro-6000",
       "title": "NemoChonk Nano 95B on one RTX PRO 6000, twice as fast",
       "summary": "One coding request runs at 209 tok/s instead of 108 on one 96 GB card. Benchmark scores stay the same as with Mistral's own setup.",
@@ -2441,7 +2489,7 @@
         "local-inference"
       ],
       "date": "2026-12-18",
-      "hardware": "1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition at 400 W or Max-Q at 300 W; optionally both",
+      "hardware": "1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition limited to 400 of 600 W, or Max-Q at 300 W; optionally both",
       "model": "NemoChonk Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load",
       "engine": "vLLM nightly 12454414 + open pull requests and a few small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts",
       "status": "in-use",
@@ -2455,12 +2503,12 @@
           "value": "180–183 tok/s (93–94)"
         },
         {
-          "label": "Workstation Edition, 8 requests at once",
-          "value": "670 tok/s in total (531)"
-        },
-        {
           "label": "Both cards as one engine, one request",
           "value": "231–242 tok/s"
+        },
+        {
+          "label": "One coding agent, wait before each step",
+          "value": "0.12 s (0.32 s before tuning for agents)"
         },
         {
           "label": "MMLU-Pro, 3,000 questions",
@@ -2471,8 +2519,8 @@
           "value": "97.35% (stock 97.27% and 97.12%)"
         }
       ],
-      "readingMinutes": 8,
-      "bodyHash": "a5c0237d3db0"
+      "readingMinutes": 10,
+      "bodyHash": "486a7dc73bdd"
     },
     {
       "slug": "qwen4-35b-a3b-nvfp4-fp8-one-gpu",

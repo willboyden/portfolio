@@ -7,15 +7,15 @@ summary: >-
   as with Mistral's own setup.
 tags: [nemochonk, mistral, vllm, mxfp8, rtx-pro-6000, speculative-decoding, local-inference]
 date: 2026-12-18
-hardware: 1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition at 400 W or Max-Q at 300 W; optionally both
+hardware: 1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition limited to 400 of 600 W, or Max-Q at 300 W; optionally both
 model: NemoChonk Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load
 engine: vLLM nightly 12454414 + open pull requests and a few small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts
 status: in-use
 results:
   - Workstation Edition, one coding request = 208–210 tok/s (stock settings 107–109)
   - Max-Q, one coding request = 180–183 tok/s (93–94)
-  - Workstation Edition, 8 requests at once = 670 tok/s in total (531)
   - Both cards as one engine, one request = 231–242 tok/s
+  - One coding agent, wait before each step = 0.12 s (0.32 s before tuning for agents)
   - MMLU-Pro, 3,000 questions = 85.00% (stock 85.00% and 84.70%)
   - GSM8K, all 1,319 problems = 97.35% (stock 97.27% and 97.12%)
 ---
@@ -40,9 +40,9 @@ Mistral's own weights.
 | Machines | One workstation with two RTX PRO 6000 Blackwell cards (96 GB each): a Workstation Edition capped at 400 W and a Max-Q at 300 W. One card is enough |
 | Network | One machine; the two cards talk over PCIe |
 | Host software | NVIDIA driver 595 and rootless Docker; everything else is inside the image |
-| Engine | vLLM nightly at commit `12454414`, plus vLLM pull requests 75326, 75384 and 75378, a few small patches, and newer b12x kernels from a FlashInfer fork |
+| Engine | vLLM nightly at commit `12454414`, plus vLLM pull requests 75326, 75384, 75378 and 63161, a few small patches, and newer b12x kernels from a FlashInfer fork |
 | Layout | Tensor-parallel 1, or 2 across both cards |
-| Window | 262,144 tokens. KV pool on one card at memory utilization 0.90: 3.83M tokens; on two cards 8.69M |
+| Window | 262,144 tokens. KV pool on one card at memory utilization 0.90: about 3.4M tokens |
 | Speculative decoding | The model's built-in MTP layer, 2 draft tokens per step |
 | API | OpenAI-compatible, on the same machine, reached only through a small gateway (see Security notes) |
 
@@ -66,6 +66,26 @@ expert kernels, which are faster there than vLLM's own choice. Both runs after e
 | GSM8K, all 1,319 problems | 97.35% (stock, two runs: 97.27% and 97.12%) |
 | MMLU-Pro, 3,000 sampled questions | 85.00% (stock, two runs: 85.00% and 84.70%) |
 | Lookups in prompts of 22K to 163K tokens, arithmetic, program output | 182 of 188 right (stock 179) |
+
+### As a coding agent
+
+An agent sends its whole context again at every step, and most of it is already cached. Then the wait before each step matters as much as
+the writing speed. The loop here gives each agent a synthetic repository of 38K tokens and three tools; it has to read a module, fix two bugs
+and run the tests, at the highest reasoning effort. "Before" is this same recipe without the two changes for agents (the last two rows of the
+table in [The image](#3-the-image)).
+
+| Workstation Edition | Before | Now |
+|---|---|---|
+| Wait before each step, one agent | 0.32 s | 0.12 s |
+| Wait before each step, six agents | 0.52 s | 0.16 s |
+| Output of one agent, waits included | 170 tok/s | 204 tok/s |
+| Output of six agents, waits included | 372 tok/s | 414 tok/s |
+
+All 24 tasks passed in both versions. On the Max-Q the same loops gained 17% for one agent and 8% for six. These are one run each with the same
+prompts, so read the totals as rounded; the waits were the same in every run. After the two changes I repeated the accuracy tests: GSM8K 97.12%,
+MMLU-Pro 85.03%.
+
+### Many requests
 
 The gain is largest for one or a few requests. For many requests at once, two engines with one card each serve more in total than one
 engine across both.
@@ -103,6 +123,8 @@ the official vLLM nightly, pinned by digest, and changes only Python files:
 | Low-latency router | Switches on a small-batch kernel for the router and two other small layers, exact at 1 to 32 tokens on this card |
 | Linear attention in MXFP8 | Converts the GDP projections at load time (`VLLM_ML5_GDP=mxfp8`) |
 | Reasoning effort names | Maps `medium`, `xhigh`, `minimal` and `none` to the three levels the model knows, so coding agents do not get an error |
+| [vLLM PR 63161](https://github.com/vllm-project/vllm/pull/63161) | Prepares the answer parser once. Before, every request compiled about 1,000 text patterns again, several times over |
+| Fast path for longer prompts | A setting, not a patch: CUDA graphs for up to 8,192 new prompt tokens. vLLM stops at 192 here, and an agent step is nearly always longer |
 
 ## 4. Launch
 
@@ -116,12 +138,14 @@ docker run -d --name nemochonk --gpus '"device=0"' --shm-size 32g \
   --reasoning-parser mistral --tool-call-parser mistral --enable-auto-tool-choice \
   --max-model-len 262144 --max-num-seqs 32 --gpu-memory-utilization 0.90 \
   --moe-backend b12x \
+  --compilation-config '{"max_prefill_cudagraph_capture_tokens":8192}' \
   --speculative-config '{"method":"mtp","num_speculative_tokens":2,"draft_lm_head_quantization":"nvfp4"}'
 ```
 
 - `VLLM_ML5_GDP=mxfp8` converts the linear-attention projections while loading. Leave it out for Mistral's BF16 layers.
 - `--moe-backend b12x` picks the expert kernels. `humming` is level with it under load and about 4% slower for one request.
 - `draft_lm_head_quantization` affects only the guesses; the full output layer checks every token.
+- `max_prefill_cudagraph_capture_tokens` costs about 3 GB, so the KV cache is about 10% smaller.
 - For two cards add `--gpus all --ipc host`, `--tensor-parallel-size 2` and `-e VLLM_ALLREDUCE_USE_FLASHINFER_PCIE_IPC=1`.
 
 A start takes two to three minutes once the weights are in memory.
@@ -141,7 +165,8 @@ The answer is `391`, with the thinking in its own `reasoning` field. The model a
 | Tried | Result |
 |---|---|
 | Experts as standard NVFP4 (4-bit weights and 4-bit activations) on vLLM's CUTLASS kernel | Slower: 95 tok/s for one request and 770 in total at 32. The weights convert almost without loss (worst tensor error 0.001%), but that kernel does not suit this model's shape |
-| Three draft tokens | The third is rarely right, so two are faster at almost every load |
+| Three draft tokens | Agent loops accept the third more often than plain code writing (27% against 13%), but it costs as much as it brings: 208 tok/s for one agent on the Max-Q against 211 with two, and 170 against 185 for plain code |
+| Larger prefill chunks (16,384 tokens instead of 8,192) | No difference: about 15,000 tokens per second on the Max-Q either way |
 | Both cards for many requests | About the same total as one card |
 
 ## How I measured
