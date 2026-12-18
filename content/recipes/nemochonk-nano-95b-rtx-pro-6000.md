@@ -16,8 +16,8 @@ results:
   - Max-Q, one coding request = 180–183 tok/s (93–94)
   - Both cards as one engine, one request = 231–242 tok/s
   - One coding agent, wait before each step = 0.12 s (0.32 s before tuning for agents)
-  - MMLU-Pro, 3,000 questions = 85.00% (stock 85.00% and 84.70%)
-  - GSM8K, all 1,319 problems = 97.35% (stock 97.27% and 97.12%)
+  - MMLU-Pro, 3,000 questions = 85.03% (stock 85.00% and 84.70%)
+  - GSM8K, all 1,319 problems = 97.12% (stock 97.27% and 97.12%)
 ---
 
 This is how I run Mistral's NemoChonk Nano 95B-A7B (Mistral 5 Nano Preview) on one RTX PRO 6000 with vLLM: the exact
@@ -37,7 +37,7 @@ Mistral's own weights.
 | Model | `mistralai/NemoChonk-Nano-95B-A7B-Preview`: a mixture-of-experts model, 95.2B parameters of which 6.7B are active, 512 routed experts and one shared expert per expert layer, 32 linear-attention (GDP) layers, 8 sparse-attention layers, a vision encoder and a built-in draft (MTP) layer |
 | Checkpoint | [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) at revision `734979ee6f2e51b194a223139ce58b00f7a6dde2`: 4 shards, 63.3 GB |
 | Quantization | As released: experts in MXFP4, most other layers in MXFP8. Added at load time: the linear-attention projections in MXFP8, and an NVFP4 copy of the output layer for drafting only |
-| Machines | One workstation with two RTX PRO 6000 Blackwell cards (96 GB each): a Workstation Edition capped at 400 W and a Max-Q at 300 W. One card is enough |
+| Machines | One workstation with two RTX PRO 6000 Blackwell cards (96 GB each): a Workstation Edition limited to 400 of its 600 W, unless a row says 500 W, and a Max-Q at 300 W. One card is enough |
 | Network | One machine; the two cards talk over PCIe |
 | Host software | NVIDIA driver 595 and rootless Docker; everything else is inside the image |
 | Engine | vLLM nightly at commit `12454414`, plus vLLM pull requests 75326, 75384, 75378 and 63161, a few small patches, and newer b12x kernels from a FlashInfer fork |
@@ -55,17 +55,16 @@ expert kernels, which are faster there than vLLM's own choice. Both runs after e
 | Test | Result |
 |---|---|
 | Workstation Edition, one coding request | 208–210 tok/s (stock 107–109) |
-| Workstation Edition, 8 coding requests at once | 612 and 670 tok/s in total (503 and 531) |
-| Workstation Edition, 32 coding requests at once | 1,120 and 1,181 tok/s in total (969 and 1,094) |
+| Workstation Edition at 500 W, 8 coding requests at once | 782 and 783 tok/s in total (503 and 531 at 400 W) |
+| Workstation Edition at 500 W, 32 coding requests at once | 1,613 and 1,614 tok/s in total (969 and 1,094 at 400 W) |
 | Workstation Edition, one prose request | 213 tok/s (108) |
 | Max-Q, one coding request | 180–183 tok/s (93–94) |
-| Max-Q, 8 coding requests at once | 566 and 597 tok/s in total (427 and 471) |
-| Max-Q, 32 coding requests at once | 992 and 1,088 tok/s in total (906 and 935) |
+| Max-Q, 8 coding requests at once | 659 and 666 tok/s in total (427 and 471) |
+| Max-Q, 32 coding requests at once | 1,278 and 1,287 tok/s in total (906 and 935) |
 | Both cards as one engine, one coding request | 231–242 tok/s |
-| Both cards as one engine, 32 coding requests at once | 1,156 and 1,285 tok/s in total |
-| GSM8K, all 1,319 problems | 97.35% (stock, two runs: 97.27% and 97.12%) |
-| MMLU-Pro, 3,000 sampled questions | 85.00% (stock, two runs: 85.00% and 84.70%) |
-| Lookups in prompts of 22K to 163K tokens, arithmetic, program output | 182 of 188 right (stock 179) |
+| GSM8K, all 1,319 problems | 97.12%, both cards 97.04% (stock, two runs: 97.27% and 97.12%) |
+| MMLU-Pro, 3,000 sampled questions | 85.03%, both cards 85.33% (stock, two runs: 85.00% and 84.70%) |
+| Lookups in prompts of 22K to 163K tokens, arithmetic, program output | 177 of 188 right (stock 179) |
 
 ### As a coding agent
 
@@ -82,13 +81,19 @@ table in [The image](#3-the-image)).
 | Output of six agents, waits included | 372 tok/s | 414 tok/s |
 
 All 24 tasks passed in both versions. On the Max-Q the same loops gained 17% for one agent and 8% for six. These are one run each with the same
-prompts, so read the totals as rounded; the waits were the same in every run. After the two changes I repeated the accuracy tests: GSM8K 97.12%,
-MMLU-Pro 85.03%.
+prompts, so read the totals as rounded; the waits were the same in every run.
+
+More power helps reading and crowds, not the writing of one agent, which waits for memory. Two cards help both:
+
+| Waits included | Workstation, 400 W | Workstation, 500 W | Both cards as one engine (400 W + 300 W) |
+|---|---|---|---|
+| One agent | 204 tok/s | 204 and 205 tok/s | 233 tok/s |
+| Six agents | 414 tok/s | 440 and 450 tok/s | 518 tok/s |
+| Reading a new 10K-token prompt | 16,800 tok/s | 18,800 to 19,200 tok/s | 18,900 tok/s |
 
 ### Many requests
 
-The gain is largest for one or a few requests. For many requests at once, two engines with one card each serve more in total than one
-engine across both.
+For many short requests at once, two engines with one card each serve more in total than one engine across both.
 
 How each of these was measured is in [How I measured](#how-i-measured).
 
@@ -167,7 +172,6 @@ The answer is `391`, with the thinking in its own `reasoning` field. The model a
 | Experts as standard NVFP4 (4-bit weights and 4-bit activations) on vLLM's CUTLASS kernel | Slower: 95 tok/s for one request and 770 in total at 32. The weights convert almost without loss (worst tensor error 0.001%), but that kernel does not suit this model's shape |
 | Three draft tokens | Agent loops accept the third more often than plain code writing (27% against 13%), but it costs as much as it brings: 208 tok/s for one agent on the Max-Q against 211 with two, and 170 against 185 for plain code |
 | Larger prefill chunks (16,384 tokens instead of 8,192) | No difference: about 15,000 tokens per second on the Max-Q either way |
-| Both cards for many requests | About the same total as one card |
 
 ## How I measured
 
@@ -179,7 +183,7 @@ compare equal runs. Both cards were measured at the same time.
 
 Accuracy: GSM8K and MMLU-Pro at temperature 0 with effort low, the same questions in the same order for every build, scored by rule. I
 ran the stock setup twice to see the noise: the two runs already disagree on 137 of the 3,000 MMLU-Pro answers. The final setup disagrees
-with the first stock run on 144, split evenly (72 to 72). The long-prompt test is generated from a fixed seed and has one exact right
+with the first stock run on 137, split evenly (68 to 69). The long-prompt test is generated from a fixed seed and has one exact right
 answer per question.
 
 ## How I got here

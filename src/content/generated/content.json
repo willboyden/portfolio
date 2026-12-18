@@ -1,5 +1,5 @@
 {
-  "contentHash": "5a66355e4369a462",
+  "contentHash": "b1df562fd2cce3fe",
   "projects": [
     {
       "slug": "biotechnick",
@@ -2512,15 +2512,15 @@
         },
         {
           "label": "MMLU-Pro, 3,000 questions",
-          "value": "85.00% (stock 85.00% and 84.70%)"
+          "value": "85.03% (stock 85.00% and 84.70%)"
         },
         {
           "label": "GSM8K, all 1,319 problems",
-          "value": "97.35% (stock 97.27% and 97.12%)"
+          "value": "97.12% (stock 97.27% and 97.12%)"
         }
       ],
       "readingMinutes": 10,
-      "bodyHash": "486a7dc73bdd"
+      "bodyHash": "4c90d9933887"
     },
     {
       "slug": "qwen4-35b-a3b-nvfp4-fp8-one-gpu",
