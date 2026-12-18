@@ -1,5 +1,5 @@
 {
-  "contentHash": "9daa58d9bfbb1d30",
+  "contentHash": "029e339010b73779",
   "projects": [
     {
       "slug": "biotechnick",
@@ -2427,6 +2427,53 @@
     }
   ],
   "recipes": [
+    {
+      "slug": "nemochonk-nano-95b-rtx-pro-6000",
+      "title": "NemoChonk Nano 95B on one RTX PRO 6000, twice as fast",
+      "summary": "One coding request runs at 209 tok/s instead of 108 on one 96 GB card. Benchmark scores stay the same as with Mistral's own setup.",
+      "tags": [
+        "nemochonk",
+        "mistral",
+        "vllm",
+        "mxfp8",
+        "rtx-pro-6000",
+        "speculative-decoding",
+        "local-inference"
+      ],
+      "date": "2026-12-18",
+      "hardware": "1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition at 400 W or Max-Q at 300 W; optionally both",
+      "model": "NemoChonk Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load",
+      "engine": "vLLM nightly 12454414 + open pull requests and five small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts",
+      "status": "in-use",
+      "results": [
+        {
+          "label": "Workstation Edition, one coding request",
+          "value": "208–210 tok/s (stock settings 107–109)"
+        },
+        {
+          "label": "Max-Q, one coding request",
+          "value": "180–183 tok/s (93–94)"
+        },
+        {
+          "label": "Workstation Edition, 8 requests at once",
+          "value": "670 tok/s in total (531)"
+        },
+        {
+          "label": "Both cards as one engine, one request",
+          "value": "231–242 tok/s"
+        },
+        {
+          "label": "MMLU-Pro, 3,000 questions",
+          "value": "85.00% (stock 85.00% and 84.70%)"
+        },
+        {
+          "label": "GSM8K, all 1,319 problems",
+          "value": "97.35% (stock 97.27% and 97.12%)"
+        }
+      ],
+      "readingMinutes": 8,
+      "bodyHash": "ea7f11bda420"
+    },
     {
       "slug": "qwen4-35b-a3b-nvfp4-fp8-one-gpu",
       "title": "Qwen4-35B-A3B (NVFP4 + FP8) on one GPU, three ways",
