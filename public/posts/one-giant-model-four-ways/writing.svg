@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="486" viewBox="0 0 620 486" font-family="Helvetica,Arial,sans-serif" font-size="13" role="img" aria-labelledby="t d"><title id="t">Tokens per second, one request</title><desc id="d">Horizontal bar chart. One card: code 28.1 tok/s, prose 20.0 tok/s; Two cards: code 66.2 tok/s, prose 42.0 tok/s; Four Sparks: code 111.5 tok/s, prose 60.2 tok/s; Two cards + four Sparks: code 157.6 tok/s, prose 65.3 tok/s.</desc>
+<rect width="620" height="486" fill="white"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" font-weight="bold">Tokens per second, one request</text>
+<text x="16" y="49" font-size="14" fill="#52514e">DeepSeek-V4.1-Flash-1214, thinking off, median of three. Higher is better.</text>
+<rect x="16" y="60" width="13" height="13" fill="#2a78d6"/><text x="35" y="71" fill="#52514e">code</text>
+<rect x="84.8" y="60" width="13" height="13" fill="#eb6834"/><text x="103.8" y="71" fill="#52514e">prose</text>
+<line x1="16.0" y1="84" x2="16.0" y2="456" stroke="#e6e5e1"/><text x="16.0" y="473" fill="#52514e" text-anchor="start">0</text>
+<line x1="79.5" y1="84" x2="79.5" y2="456" stroke="#e6e5e1"/><text x="79.5" y="473" fill="#52514e" text-anchor="middle">20</text>
+<line x1="142.9" y1="84" x2="142.9" y2="456" stroke="#e6e5e1"/><text x="142.9" y="473" fill="#52514e" text-anchor="middle">40</text>
+<line x1="206.4" y1="84" x2="206.4" y2="456" stroke="#e6e5e1"/><text x="206.4" y="473" fill="#52514e" text-anchor="middle">60</text>
+<line x1="269.8" y1="84" x2="269.8" y2="456" stroke="#e6e5e1"/><text x="269.8" y="473" fill="#52514e" text-anchor="middle">80</text>
+<line x1="333.3" y1="84" x2="333.3" y2="456" stroke="#e6e5e1"/><text x="333.3" y="473" fill="#52514e" text-anchor="middle">100</text>
+<line x1="396.7" y1="84" x2="396.7" y2="456" stroke="#e6e5e1"/><text x="396.7" y="473" fill="#52514e" text-anchor="middle">120</text>
+<line x1="460.2" y1="84" x2="460.2" y2="456" stroke="#e6e5e1"/><text x="460.2" y="473" fill="#52514e" text-anchor="middle">140</text>
+<text x="16" y="106" font-size="14" fill="#0b0b0b" font-weight="bold">One card</text>
+<rect x="16" y="113" width="89.1" height="24" fill="#2a78d6"/><text x="112.1" y="130" font-size="14" fill="#0b0b0b">28.1 tok/s</text>
+<rect x="16" y="141" width="63.5" height="24" fill="#eb6834"/><text x="86.5" y="158" font-size="14" fill="#0b0b0b">20.0 tok/s</text>
+<text x="16" y="196" font-size="14" fill="#0b0b0b" font-weight="bold">Two cards</text>
+<rect x="16" y="203" width="210.0" height="24" fill="#2a78d6"/><text x="233.0" y="220" font-size="14" fill="#0b0b0b">66.2 tok/s</text>
+<rect x="16" y="231" width="133.2" height="24" fill="#eb6834"/><text x="156.2" y="248" font-size="14" fill="#0b0b0b">42.0 tok/s</text>
+<text x="16" y="286" font-size="14" fill="#0b0b0b" font-weight="bold">Four Sparks</text>
+<rect x="16" y="293" width="353.7" height="24" fill="#2a78d6"/><text x="376.7" y="310" font-size="14" fill="#0b0b0b">111.5 tok/s</text>
+<rect x="16" y="321" width="191.0" height="24" fill="#eb6834"/><text x="214.0" y="338" font-size="14" fill="#0b0b0b">60.2 tok/s</text>
+<text x="16" y="376" font-size="14" fill="#0b0b0b" font-weight="bold">Two cards + four Sparks</text>
+<rect x="16" y="383" width="500.0" height="24" fill="#2a78d6"/><text x="523.0" y="400" font-size="14" fill="#0b0b0b">157.6 tok/s</text>
+<rect x="16" y="411" width="207.2" height="24" fill="#eb6834"/><text x="230.2" y="428" font-size="14" fill="#0b0b0b">65.3 tok/s</text>
+</svg>

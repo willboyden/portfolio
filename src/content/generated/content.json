@@ -1,5 +1,5 @@
 {
-  "contentHash": "b1df562fd2cce3fe",
+  "contentHash": "6a140c817bf8a73b",
   "projects": [
     {
       "slug": "biotechnick",
@@ -893,6 +893,37 @@
     }
   ],
   "posts": [
+    {
+      "slug": "one-giant-model-four-ways",
+      "title": "One 475 GB model, four ways: one card, two cards, four DGX Sparks, or all of it",
+      "summary": "DeepSeek-V4.1-Flash-1214 runs on a single 96 GB card at 28.1 tok/s, with most of its experts in system memory and on an NVMe drive. Two cards reach 66.2. I measured both against four DGX Sparks, and against the cards and the Sparks together.",
+      "tags": [
+        "deepseek",
+        "moe",
+        "vllm",
+        "nvme",
+        "rtx-pro-6000",
+        "dgx-spark",
+        "speculative-decoding",
+        "local-inference",
+        "performance",
+        "benchmarking"
+      ],
+      "date": "2026-12-19",
+      "readingMinutes": 10,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "28.1 tok/s",
+        "label": "475 GB model on one 96 GB card, writing code"
+      },
+      "relatedPosts": [
+        "deepseek-v41-flash-1214-four-sparks",
+        "hot-experts-on-the-fast-cards",
+        "one-model-across-five-machines"
+      ],
+      "bodyHash": "5e28901b3c56",
+      "excerpt": "DeepSeek-V4.1-Flash-1214 is a 475 GB download. An RTX PRO 6000 holds 96 GB. I wanted to know whether one such card can serve it at a speed …"
+    },
     {
       "slug": "deepseek-v41-flash-1214-four-sparks",
       "title": "DeepSeek-V4.1-Flash-1214 on four DGX Sparks, tuned for coding agents",
