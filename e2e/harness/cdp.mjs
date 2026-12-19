@@ -251,6 +251,7 @@ export class Page {
       last = await this.evaluate(`
         const el = document.querySelector(${JSON.stringify(rootSelector)});
         const html = document.documentElement;
+        if (!html) return { content: false, started: false, ready: false }; /* between two documents: ask again */
         return {
           content: Boolean(el && el.children.length > 0),
           started: html.hasAttribute('data-boot'),
