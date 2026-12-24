@@ -91,7 +91,7 @@ files from one storage server over NFS, read-only.
 ## 3. The image
 
 The Dockerfile, the patches and the start script are on Hugging Face:
-[`willyb23/Mistral-5-Flash-422B-four-DGX-Spark-vLLM`](https://huggingface.co/willyb23/Mistral-5-Flash-422B-four-DGX-Spark-vLLM). It starts
+[`willyb23/Mistral-5-Flash-422B`](https://huggingface.co/willyb23/Mistral-5-Flash-422B). It starts
 from the official vLLM nightly, pinned by digest, and changes only Python files:
 
 | Change | What it does |

@@ -118,7 +118,7 @@ made it read 1.7 TB for 59 GB of weights.
 ## 3. The image
 
 The Dockerfile and all patches are on Hugging Face:
-[`willyb23/Mistral-5-Nano-95B-RTX-PRO-6000-vLLM`](https://huggingface.co/willyb23/Mistral-5-Nano-95B-RTX-PRO-6000-vLLM). It starts from
+[`willyb23/Mistral-5-Nano-95B`](https://huggingface.co/willyb23/Mistral-5-Nano-95B). It starts from
 the official vLLM nightly, pinned by digest, and changes only Python files:
 
 | Change | What it does |
