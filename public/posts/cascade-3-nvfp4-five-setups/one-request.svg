@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="406" viewBox="0 0 620 406" font-family="Helvetica,Arial,sans-serif" font-size="13" role="img" aria-labelledby="t d"><title id="t">Tokens per second, one request</title><desc id="d">Horizontal bar chart. RTX 5090: 387, original does not fit (63 GB); one RTX PRO 6000: 380, original 190; two RTX PRO 6000: 447, original not measured; one DGX Spark: 72, original 29; four DGX Sparks: 195, original 76.</desc>
+<rect width="620" height="406" fill="white"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" font-weight="bold">Tokens per second, one request</text>
+<text x="16" y="49" font-size="14" fill="#52514e">Cascade-3, 2,000 tokens in, 512 out. Higher is better.</text>
+<rect x="16" y="62" width="13" height="13" rx="2" fill="#2a78d6"/><text x="35" y="73" fill="#52514e">my 19 GB version</text><rect x="158" y="62" width="13" height="13" rx="2" fill="#eb6834"/><text x="177" y="73" fill="#52514e">NVIDIA's original, 63 GB</text>
+<line x1="150.0" y1="86" x2="150.0" y2="376" stroke="#e6e5e1"/><text x="150.0" y="393" fill="#52514e" text-anchor="middle">0</text>
+<line x1="241.1" y1="86" x2="241.1" y2="376" stroke="#e6e5e1"/><text x="241.1" y="393" fill="#52514e" text-anchor="middle">100</text>
+<line x1="332.2" y1="86" x2="332.2" y2="376" stroke="#e6e5e1"/><text x="332.2" y="393" fill="#52514e" text-anchor="middle">200</text>
+<line x1="423.3" y1="86" x2="423.3" y2="376" stroke="#e6e5e1"/><text x="423.3" y="393" fill="#52514e" text-anchor="middle">300</text>
+<line x1="514.4" y1="86" x2="514.4" y2="376" stroke="#e6e5e1"/><text x="514.4" y="393" fill="#52514e" text-anchor="middle">400</text>
+<text x="140" y="116" fill="#0b0b0b" text-anchor="end">RTX 5090</text><path d="M150 92h348.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-348.6z" fill="#2a78d6"/><text x="509.6" y="105.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">387</text>
+<text x="156" y="125.5" fill="#52514e" font-style="italic" stroke="white" stroke-width="4" paint-order="stroke">does not fit (63 GB)</text>
+<text x="140" y="172" fill="#0b0b0b" text-anchor="end">one RTX PRO 6000</text><path d="M150 148h342.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-342.2z" fill="#2a78d6"/><text x="503.2" y="161.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">380</text>
+<path d="M150 168h169.1a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-169.1z" fill="#eb6834"/><text x="330.1" y="181.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">190</text>
+<text x="140" y="228" fill="#0b0b0b" text-anchor="end">two RTX PRO 6000</text><path d="M150 204h403.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-403.3z" fill="#2a78d6"/><text x="564.3" y="217.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">447</text>
+<text x="156" y="237.5" fill="#52514e" font-style="italic" stroke="white" stroke-width="4" paint-order="stroke">not measured</text>
+<text x="140" y="284" fill="#0b0b0b" text-anchor="end">one DGX Spark</text><path d="M150 260h61.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-61.6z" fill="#2a78d6"/><text x="222.6" y="273.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">72</text>
+<path d="M150 280h22.4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-22.4z" fill="#eb6834"/><text x="183.4" y="293.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">29</text>
+<text x="140" y="340" fill="#0b0b0b" text-anchor="end">four DGX Sparks</text><path d="M150 316h173.7a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-173.7z" fill="#2a78d6"/><text x="334.7" y="329.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">195</text>
+<path d="M150 336h65.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-65.2z" fill="#eb6834"/><text x="226.2" y="349.5" fill="#0b0b0b" stroke="white" stroke-width="4" paint-order="stroke">76</text>
+</svg>

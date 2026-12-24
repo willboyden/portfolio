@@ -1,5 +1,5 @@
 {
-  "contentHash": "6a140c817bf8a73b",
+  "contentHash": "1c3b30b1fd6072c0",
   "projects": [
     {
       "slug": "biotechnick",
@@ -893,6 +893,38 @@
     }
   ],
   "posts": [
+    {
+      "slug": "cascade-3-nvfp4-five-setups",
+      "title": "Cascade-3 in 19 GB, my own 4-bit build: one gaming card, one or two PRO 6000s, one or four DGX Sparks",
+      "summary": "As of 19 December 2026, NVIDIA had released its 30B coding model Cascade-3 only in full precision, 63 GB. I made a 19 GB version that runs 2 to 2.7 times as fast on the same hardware, fits an RTX 5090, and scores the same on my benchmarks. Five setups compared.",
+      "tags": [
+        "nemotron",
+        "cascade-3",
+        "nvfp4",
+        "mxfp8",
+        "quantization",
+        "moe",
+        "vllm",
+        "rtx-pro-6000",
+        "rtx-5090",
+        "dgx-spark",
+        "performance",
+        "benchmarking"
+      ],
+      "date": "2026-12-19",
+      "readingMinutes": 9,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "387 tok/s",
+        "label": "One request on an RTX 5090"
+      },
+      "relatedPosts": [
+        "one-giant-model-four-ways",
+        "deepseek-v41-flash-1214-four-sparks"
+      ],
+      "bodyHash": "3aa9ec41cdd5",
+      "excerpt": "NVIDIA's Nemotron-Labs Cascade-3 is a 30B mixture-of-experts model for agentic coding, with about 3B parameters active per token. As of 19 …"
+    },
     {
       "slug": "one-giant-model-four-ways",
       "title": "One 475 GB model, four ways: one card, two cards, four DGX Sparks, or all of it",
