@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="468" viewBox="0 0 620 468" font-family="Helvetica,Arial,sans-serif" font-size="13" role="img" aria-labelledby="t d"><title id="t">The second loop gets more answers right</title><desc id="d">Three bar charts by loop count. Right answers, of 300: 1 loop 192, 2 loops 216, 3 loops 224, 4 loops 226. Tokens per answer: 1 loop 6,672, 2 loops 5,674, 3 loops 5,128, 4 loops 4,924. Seconds per answer: 1 loop 56 s, 2 loops 59 s, 3 loops 63 s, 4 loops 70 s.</desc>
+<rect width="620" height="468" fill="white"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" font-weight="bold">The second loop gets more answers right</text>
+<text x="16" y="49" font-size="14" fill="#52514e">Dory 2.0 4B (NVFP4) on one RTX 5090, 300 exam questions, 16 at once</text>
+<text x="16" y="84" fill="#0b0b0b" font-weight="bold">Right answers, of 300</text>
+<text x="82" y="109" fill="#52514e" text-anchor="end">1 loop</text><path d="M92 96h282.7a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-282.7z" fill="#2a78d6"/><text x="386.7" y="109.5" fill="#0b0b0b">192</text>
+<text x="82" y="133" fill="#52514e" text-anchor="end">2 loops</text><path d="M92 120h318.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-318.6z" fill="#2a78d6"/><text x="422.6" y="133.5" fill="#0b0b0b">216</text>
+<text x="82" y="157" fill="#52514e" text-anchor="end">3 loops</text><path d="M92 144h330.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-330.5z" fill="#2a78d6"/><text x="434.5" y="157.5" fill="#0b0b0b">224</text>
+<text x="82" y="181" fill="#52514e" text-anchor="end">4 loops</text><path d="M92 168h333.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-333.5z" fill="#2a78d6"/><text x="437.5" y="181.5" fill="#0b0b0b">226</text>
+<line x1="92" y1="93" x2="92" y2="189" stroke="#e6e5e1"/>
+<text x="16" y="216" fill="#0b0b0b" font-weight="bold">Tokens per answer</text>
+<text x="82" y="241" fill="#52514e" text-anchor="end">1 loop</text><path d="M92 228h444.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-444.0z" fill="#2a78d6"/><text x="548.0" y="241.5" fill="#0b0b0b">6,672</text>
+<text x="82" y="265" fill="#52514e" text-anchor="end">2 loops</text><path d="M92 252h376.9a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-376.9z" fill="#2a78d6"/><text x="480.9" y="265.5" fill="#0b0b0b">5,674</text>
+<text x="82" y="289" fill="#52514e" text-anchor="end">3 loops</text><path d="M92 276h340.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-340.3z" fill="#2a78d6"/><text x="444.3" y="289.5" fill="#0b0b0b">5,128</text>
+<text x="82" y="313" fill="#52514e" text-anchor="end">4 loops</text><path d="M92 300h326.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-326.6z" fill="#2a78d6"/><text x="430.6" y="313.5" fill="#0b0b0b">4,924</text>
+<line x1="92" y1="225" x2="92" y2="321" stroke="#e6e5e1"/>
+<text x="16" y="348" fill="#0b0b0b" font-weight="bold">Seconds per answer</text>
+<text x="82" y="373" fill="#52514e" text-anchor="end">1 loop</text><path d="M92 360h355.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-355.5z" fill="#2a78d6"/><text x="459.5" y="373.5" fill="#0b0b0b">56 s</text>
+<text x="82" y="397" fill="#52514e" text-anchor="end">2 loops</text><path d="M92 384h373.4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-373.4z" fill="#2a78d6"/><text x="477.4" y="397.5" fill="#0b0b0b">59 s</text>
+<text x="82" y="421" fill="#52514e" text-anchor="end">3 loops</text><path d="M92 408h400.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-400.8z" fill="#2a78d6"/><text x="504.8" y="421.5" fill="#0b0b0b">63 s</text>
+<text x="82" y="445" fill="#52514e" text-anchor="end">4 loops</text><path d="M92 432h444.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-444.0z" fill="#2a78d6"/><text x="548.0" y="445.5" fill="#0b0b0b">70 s</text>
+<line x1="92" y1="357" x2="92" y2="453" stroke="#e6e5e1"/>
+</svg>

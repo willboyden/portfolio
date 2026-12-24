@@ -1,5 +1,5 @@
 {
-  "contentHash": "bf2dc3fb59671ff8",
+  "contentHash": "bf532e9eaf0f306c",
   "projects": [
     {
       "slug": "biotechnick",
@@ -893,6 +893,38 @@
     }
   ],
   "posts": [
+    {
+      "slug": "dory-2-loops-rtx-5090",
+      "title": "Dory 2.0 on an RTX 5090: the second loop is worth it",
+      "summary": "NVIDIA's Dory 2.0 is a 4B model that can run the middle of its network one to four times for every token, and each request picks how often. On one RTX 5090 a second loop got 216 of 300 exam questions right instead of 192, in almost the same time. And one drafted token instead of the model card's three made 16 requests at once 30 to 50% faster.",
+      "tags": [
+        "nemotron",
+        "dory",
+        "looped-transformer",
+        "reasoning",
+        "speculative-decoding",
+        "nvfp4",
+        "quantization",
+        "vllm",
+        "rtx-5090",
+        "local-inference",
+        "benchmarking"
+      ],
+      "date": "2026-12-24",
+      "readingMinutes": 9,
+      "series": "AI engineering notes",
+      "keyMetric": {
+        "value": "192 → 216",
+        "label": "Right answers of 300, one loop → two loops"
+      },
+      "relatedProject": "nemo-console",
+      "relatedPosts": [
+        "cascade-3-nvfp4-five-setups",
+        "building-nemo-console"
+      ],
+      "bodyHash": "583354415dfd",
+      "excerpt": "NVIDIA released Dory 2.0 on 22 December 2026. It is a small model, 4B parameters, with one unusual idea: the middle part of its network can …"
+    },
     {
       "slug": "cascade-3-nvfp4-five-setups",
       "title": "Cascade-3 in 19 GB, my own 4-bit build: one gaming card, one or two PRO 6000s, one or four DGX Sparks",
