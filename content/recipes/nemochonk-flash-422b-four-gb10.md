@@ -1,14 +1,14 @@
 ---
 # Every number below was measured on my four-GB10 lane on 2026-12-18 (source: my private lab notes).
 # Host names, addresses, ports, user names and keys are placeholders on purpose.
-title: NemoChonk Flash 422B on four DGX Sparks, 43 tok/s
+title: Mistral 5 Flash 422B on four DGX Sparks, 43 tok/s
 summary: >-
   One coding request runs at 43 tok/s instead of 26 on four DGX Sparks. Benchmark scores match
   Mistral's precision.
-tags: [nemochonk, mistral, vllm, mxfp8, gb10, dgx-spark, rdma, local-inference]
+tags: [mistral-5, nemochonk, mistral, vllm, mxfp8, gb10, dgx-spark, rdma, local-inference]
 date: 2026-12-18
 hardware: 4 × DGX Spark (NVIDIA GB10, 128 GB unified memory each), one 200 GbE ConnectX-7 port per box through a switch
-model: NemoChonk Flash 422B-A24B Preview, Mistral's own weights (rev 418b84a), BF16 layers converted to MXFP8 at load
+model: Mistral 5 Flash 422B-A24B Preview, Mistral's own weights (rev 418b84a), BF16 layers converted to MXFP8 at load
 engine: vLLM nightly 12454414 + open pull requests and small patches · tensor-parallel 4 · built-in MTP, 3 drafts
 status: in-use
 results:
@@ -20,7 +20,7 @@ results:
   - MMLU-Pro, 600 questions = 87.67% (Mistral's precision 87.17%)
 ---
 
-This is how I run Mistral's NemoChonk Flash 422B-A24B (Mistral 5 Flash Preview) as one vLLM engine across four DGX Sparks: the exact
+This is how I run Mistral 5 Flash 422B-A24B Preview (Mistral's repository name for it is NemoChonk Flash) as one vLLM engine across four DGX Sparks: the exact
 checkpoint, the image, every flag, the measured speeds and the tests behind them. It is written so you can rebuild it. Where my setup
 has a machine name, an address, a port or a key, this page has a placeholder in angle brackets.
 
@@ -47,6 +47,8 @@ to 43–44 tok/s.
 | API | OpenAI-compatible, on node 0, behind an API key |
 
 ## The measured result
+
+Updated 2026-12-24: the model is named Mistral 5 Flash throughout (this page first used Mistral's repository name, NemoChonk Flash), and the Hugging Face package moved to the matching name. No number or setting changed.
 
 All numbers are from 2026-12-18, at temperature 1.0, top_p 1.0 and min_p 0.005 (Mistral's recommendation) with reasoning effort high.
 "Stock" is the same checkpoint and engine without the conversions, the RDMA path and the draft copy.
@@ -89,7 +91,7 @@ files from one storage server over NFS, read-only.
 ## 3. The image
 
 The Dockerfile, the patches and the start script are on Hugging Face:
-[`willyb23/NemoChonk-Flash-422B-four-DGX-Spark-vLLM`](https://huggingface.co/willyb23/NemoChonk-Flash-422B-four-DGX-Spark-vLLM). It starts
+[`willyb23/Mistral-5-Flash-422B-four-DGX-Spark-vLLM`](https://huggingface.co/willyb23/Mistral-5-Flash-422B-four-DGX-Spark-vLLM). It starts
 from the official vLLM nightly, pinned by digest, and changes only Python files:
 
 | Change | What it does |
@@ -109,7 +111,7 @@ Fill in `cluster.env` once (the four addresses, the network device, its RDMA dev
 and 1, and rank 0 last:
 
 ```bash
-docker build -t vllm-nemochonk-flash .      # on every box
+docker build -t vllm-mistral-5-flash .      # on every box
 ./start-rank.sh 3                           # on node 3, then 2 on node 2, 1 on node 1, 0 on node 0
 curl http://<NODE0_IP>:<PORT>/health        # ready after about 9 minutes
 ```
@@ -133,7 +135,7 @@ The engine part of the command:
 
 ```bash
 curl http://<NODE0_IP>:<PORT>/v1/chat/completions -H "Authorization: Bearer $VLLM_API_KEY" -H 'Content-Type: application/json' -d '{
-  "model": "nemochonk-flash", "reasoning_effort": "high", "temperature": 1.0, "top_p": 1.0, "min_p": 0.005,
+  "model": "mistral-5-flash", "reasoning_effort": "high", "temperature": 1.0, "top_p": 1.0, "min_p": 0.005,
   "messages": [{"role": "user", "content": "What is 17 * 23? Reply with the number only."}]}'
 ```
 

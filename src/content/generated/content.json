@@ -1,5 +1,5 @@
 {
-  "contentHash": "1c3b30b1fd6072c0",
+  "contentHash": "9f75a22c1e9c70df",
   "projects": [
     {
       "slug": "biotechnick",
@@ -2492,9 +2492,10 @@
   "recipes": [
     {
       "slug": "nemochonk-flash-422b-four-gb10",
-      "title": "NemoChonk Flash 422B on four DGX Sparks, 43 tok/s",
+      "title": "Mistral 5 Flash 422B on four DGX Sparks, 43 tok/s",
       "summary": "One coding request runs at 43 tok/s instead of 26 on four DGX Sparks. Benchmark scores match Mistral's precision.",
       "tags": [
+        "mistral-5",
         "nemochonk",
         "mistral",
         "vllm",
@@ -2506,7 +2507,7 @@
       ],
       "date": "2026-12-18",
       "hardware": "4 × DGX Spark (NVIDIA GB10, 128 GB unified memory each), one 200 GbE ConnectX-7 port per box through a switch",
-      "model": "NemoChonk Flash 422B-A24B Preview, Mistral's own weights (rev 418b84a), BF16 layers converted to MXFP8 at load",
+      "model": "Mistral 5 Flash 422B-A24B Preview, Mistral's own weights (rev 418b84a), BF16 layers converted to MXFP8 at load",
       "engine": "vLLM nightly 12454414 + open pull requests and small patches · tensor-parallel 4 · built-in MTP, 3 drafts",
       "status": "in-use",
       "results": [
@@ -2536,13 +2537,14 @@
         }
       ],
       "readingMinutes": 8,
-      "bodyHash": "5994083cc3ff"
+      "bodyHash": "0900b6e241e5"
     },
     {
       "slug": "nemochonk-nano-95b-rtx-pro-6000",
-      "title": "NemoChonk Nano 95B on one RTX PRO 6000, twice as fast",
+      "title": "Mistral 5 Nano 95B on one RTX PRO 6000, twice as fast",
       "summary": "One coding request runs at 209 tok/s instead of 108 on one 96 GB card. Benchmark scores stay the same as with Mistral's own setup.",
       "tags": [
+        "mistral-5",
         "nemochonk",
         "mistral",
         "vllm",
@@ -2553,7 +2555,7 @@
       ],
       "date": "2026-12-18",
       "hardware": "1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition limited to 400 of 600 W, or Max-Q at 300 W; optionally both",
-      "model": "NemoChonk Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load",
+      "model": "Mistral 5 Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load",
       "engine": "vLLM nightly 12454414 + open pull requests and a few small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts",
       "status": "in-use",
       "results": [
@@ -2583,7 +2585,7 @@
         }
       ],
       "readingMinutes": 10,
-      "bodyHash": "4c90d9933887"
+      "bodyHash": "d9f00c8aea0e"
     },
     {
       "slug": "qwen4-35b-a3b-nvfp4-fp8-one-gpu",

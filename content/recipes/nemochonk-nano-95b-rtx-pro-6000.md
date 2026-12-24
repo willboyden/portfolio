@@ -1,14 +1,14 @@
 ---
 # Every number below was measured on my two RTX PRO 6000 cards on 2026-12-18 (source: my private lab notes).
 # Host names, addresses, ports, user names and keys are placeholders on purpose.
-title: NemoChonk Nano 95B on one RTX PRO 6000, twice as fast
+title: Mistral 5 Nano 95B on one RTX PRO 6000, twice as fast
 summary: >-
   One coding request runs at 209 tok/s instead of 108 on one 96 GB card. Benchmark scores stay the same
   as with Mistral's own setup.
-tags: [nemochonk, mistral, vllm, mxfp8, rtx-pro-6000, speculative-decoding, local-inference]
+tags: [mistral-5, nemochonk, mistral, vllm, mxfp8, rtx-pro-6000, speculative-decoding, local-inference]
 date: 2026-12-18
 hardware: 1 × RTX PRO 6000 Blackwell (96 GB), Workstation Edition limited to 400 of 600 W, or Max-Q at 300 W; optionally both
-model: NemoChonk Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load
+model: Mistral 5 Nano 95B-A7B Preview, Mistral's own weights (rev 734979e), linear attention converted to MXFP8 at load
 engine: vLLM nightly 12454414 + open pull requests and a few small patches · tensor-parallel 1 or 2 · built-in MTP, 2 drafts
 status: in-use
 results:
@@ -20,7 +20,7 @@ results:
   - GSM8K, all 1,319 problems = 97.12% (stock 97.27% and 97.12%)
 ---
 
-This is how I run Mistral's NemoChonk Nano 95B-A7B (Mistral 5 Nano Preview) on one RTX PRO 6000 with vLLM: the exact
+This is how I run Mistral 5 Nano 95B-A7B Preview (Mistral's repository name for it is NemoChonk Nano) on one RTX PRO 6000 with vLLM: the exact
 checkpoint, the image, every flag, the measured speeds and the tests behind them. It is written so you can rebuild it.
 Where my setup has an address, a port or a key, this page has a placeholder in angle brackets.
 
@@ -47,6 +47,8 @@ Mistral's own weights.
 | API | OpenAI-compatible, on the same machine, reached only through a small gateway (see Security notes) |
 
 ## The measured result
+
+Updated 2026-12-24: the model is named Mistral 5 Nano throughout (this page first used Mistral's repository name, NemoChonk Nano), and the Hugging Face package moved to the matching name. No number or setting changed.
 
 All numbers are from 2026-12-18, at temperature 1.0, top_p 1.0 and min_p 0.005 (Mistral's recommendation) with reasoning effort
 high. "Stock" is the same checkpoint on the same card with the same nightly and the model's pull request, three drafts and the Humming
@@ -116,7 +118,7 @@ made it read 1.7 TB for 59 GB of weights.
 ## 3. The image
 
 The Dockerfile and all patches are on Hugging Face:
-[`willyb23/NemoChonk-Nano-95B-RTX-PRO-6000-vLLM`](https://huggingface.co/willyb23/NemoChonk-Nano-95B-RTX-PRO-6000-vLLM). It starts from
+[`willyb23/Mistral-5-Nano-95B-RTX-PRO-6000-vLLM`](https://huggingface.co/willyb23/Mistral-5-Nano-95B-RTX-PRO-6000-vLLM). It starts from
 the official vLLM nightly, pinned by digest, and changes only Python files:
 
 | Change | What it does |
@@ -134,11 +136,11 @@ the official vLLM nightly, pinned by digest, and changes only Python files:
 ## 4. Launch
 
 ```bash
-docker run -d --name nemochonk --gpus '"device=0"' --shm-size 32g \
+docker run -d --name mistral-5 --gpus '"device=0"' --shm-size 32g \
   -v /srv/models/hub:/models/hub:ro -e HF_HUB_OFFLINE=1 -e VLLM_ML5_GDP=mxfp8 \
-  -p 127.0.0.1:<PORT>:8000 vllm-nemochonk \
+  -p 127.0.0.1:<PORT>:8000 vllm-mistral-5 \
   /models/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview/snapshots/734979ee6f2e51b194a223139ce58b00f7a6dde2 \
-  --served-model-name nemochonk-nano \
+  --served-model-name mistral-5-nano \
   --tokenizer-mode mistral --config-format mistral --load-format mistral \
   --reasoning-parser mistral --tool-call-parser mistral --enable-auto-tool-choice \
   --max-model-len 262144 --max-num-seqs 32 --gpu-memory-utilization 0.90 \
@@ -159,7 +161,7 @@ A start takes two to three minutes once the weights are in memory.
 
 ```bash
 curl http://127.0.0.1:<PORT>/v1/chat/completions -H 'Content-Type: application/json' -d '{
-  "model": "nemochonk-nano", "reasoning_effort": "high", "temperature": 1.0, "top_p": 1.0, "min_p": 0.005,
+  "model": "mistral-5-nano", "reasoning_effort": "high", "temperature": 1.0, "top_p": 1.0, "min_p": 0.005,
   "messages": [{"role": "user", "content": "What is 17 * 23? Reply with the number only."}]}'
 ```
 
