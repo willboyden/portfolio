@@ -1,5 +1,5 @@
 {
-  "contentHash": "bf532e9eaf0f306c",
+  "contentHash": "21c7d4e3198ae487",
   "projects": [
     {
       "slug": "biotechnick",
@@ -896,7 +896,7 @@
     {
       "slug": "dory-2-loops-rtx-5090",
       "title": "Dory 2.0 on an RTX 5090: the second loop is worth it",
-      "summary": "NVIDIA's Dory 2.0 is a 4B model that can run the middle of its network one to four times for every token, and each request picks how often. On one RTX 5090 a second loop got 216 of 300 exam questions right instead of 192, in almost the same time. And one drafted token instead of the model card's three made 16 requests at once 30 to 50% faster.",
+      "summary": "NVIDIA's Dory 2.0 is a 4B model that can run the middle of its network one to four times for every token, and each request picks how often. On one RTX 5090 a second loop got 216 of 300 exam questions right instead of 192, in almost the same time. And one drafted token instead of the model card's three made 16 requests at once 30 to 50% faster. Since 29 December it writes about 50% faster still, because its small matrices now run in 16 bits.",
       "tags": [
         "nemotron",
         "dory",
@@ -911,7 +911,7 @@
         "benchmarking"
       ],
       "date": "2026-12-24",
-      "readingMinutes": 9,
+      "readingMinutes": 11,
       "series": "AI engineering notes",
       "keyMetric": {
         "value": "192 → 216",
@@ -922,7 +922,7 @@
         "cascade-3-nvfp4-five-setups",
         "building-nemo-console"
       ],
-      "bodyHash": "583354415dfd",
+      "bodyHash": "1fa2f59a7e73",
       "excerpt": "NVIDIA released Dory 2.0 on 22 December 2026. It is a small model, 4B parameters, with one unusual idea: the middle part of its network can …"
     },
     {
